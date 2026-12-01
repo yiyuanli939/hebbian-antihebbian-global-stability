@@ -6,7 +6,7 @@ Machine-verified **Lean 4** proof and full research archive resolving the **Lips
 - **Official Checker Verdict**: `ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound`
 - **Lean / Mathlib Environment**: Lean `4.33.1`, `formal-conjectures` commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`
 - **Proof Artifact**: [`proof/aist-hebbian-antihebbian-global-stability.lean`](proof/aist-hebbian-antihebbian-global-stability.lean) (`503,718` bytes, `10,003` lines, SHA-256 `8b123fa610e8db729c72251486751ff1450af5844f3ccf255a9af81157cea50d`)
-- **Paper**: Currently in preparation — will be added under [`paper/`](paper/).
+- **Paper**: Yiyuan Li, *Almost-everywhere convergence to a principal frame in Hebbian/anti-Hebbian subspace learning*. [PDF](paper/Li_Hebbian_Convergence.pdf) · [LaTeX source](paper/Li_Hebbian_Convergence.tex).
 
 ---
 
@@ -62,7 +62,7 @@ The complete formal proof combines four modular components assembled into [`proo
 ```text
 .
 ├── README.md
-├── paper/                                         # Research manuscript (forthcoming; see paper/README.md)
+├── paper/                                         # Research manuscript, PDF and LaTeX source
 ├── proof/
 │   ├── statement.lean                             # Upstream Lean 4 conjecture statement
 │   ├── aist-hebbian-antihebbian-global-stability.lean  # Kernel-accepted single-file Lean 4 proof (PR #173689)
