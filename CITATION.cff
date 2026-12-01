@@ -7,6 +7,14 @@ authors:
     given-names: Yiyuan
 date-released: "2026-12-01"
 version: "1.0.0"
+doi: "10.5281/zenodo.24730585"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24730585"
+    description: "Zenodo archival DOI for v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.24730584"
+    description: "Zenodo concept DOI (always resolves to latest version)"
 license: CC-BY-4.0
 repository-code: "https://github.com/yiyuanli939/hebbian-antihebbian-global-stability"
 keywords:
@@ -25,5 +33,6 @@ preferred-citation:
       given-names: Yiyuan
   year: 2026
   month: 12
-  url: "https://github.com/yiyuanli939/hebbian-antihebbian-global-stability"
+  doi: "10.5281/zenodo.24730585"
+  url: "https://doi.org/10.5281/zenodo.24730585"
   notes: "Preprint with machine-verified Lean 4.33.1 proof (lefttosolve2/open-math-agents#173689)."

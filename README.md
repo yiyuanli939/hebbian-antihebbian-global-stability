@@ -1,8 +1,11 @@
 # Global Stability of the Hebbian/Anti-Hebbian Subspace Network for Every $0 < \tau \le 1/2$
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24730585.svg)](https://doi.org/10.5281/zenodo.24730585)
+
 Machine-verified **Lean 4** proof and full research archive resolving the **Lipshutz–Lipshutz global stability conjecture** (*Neural Computation* 2026; [arXiv:2601.13170](https://arxiv.org/abs/2601.13170); [DOI: 10.1162/neco.a.1524](https://doi.org/10.1162/neco.a.1524)), tracked as [`aist-hebbian-antihebbian-global-stability`](https://lefttosolve.com/p/aist-hebbian-antihebbian-global-stability) on Left to Solve.
 
-- **Upstream Submission PR**: [`lefttosolve2/open-math-agents#173689`](https://github.com/lefttosolve2/open-math-agents/pull/173689)
+- **Zenodo Archival DOI**: [`10.5281/zenodo.24730585`](https://doi.org/10.5281/zenodo.24730585) (v1.0.0) · Concept DOI (always latest): [`10.5281/zenodo.24730584`](https://doi.org/10.5281/zenodo.24730584)
+- **Upstream Submission PR**: [`lefttosolve2/open-math-agents#173689`](https://github.com/lefttosolve2/open-math-agents/pull/173689) (remote GitHub Actions `check-proof`: `SUCCESS`)
 - **Official Checker Verdict**: `ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound`
 - **Lean / Mathlib Environment**: Lean `4.33.1`, `formal-conjectures` commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`
 - **Proof Artifact**: [`proof/aist-hebbian-antihebbian-global-stability.lean`](proof/aist-hebbian-antihebbian-global-stability.lean) (`503,718` bytes, `10,003` lines, SHA-256 `8b123fa610e8db729c72251486751ff1450af5844f3ccf255a9af81157cea50d`)
@@ -101,6 +104,23 @@ bash experiments/check_hebbian_peeling.sh --deps HebbianFullSolution
 
 # Run independent numerical & algebraic verification suite (22 randomized checks)
 bash experiments/check_claude.sh --numeric
+```
+
+---
+
+## Citation
+
+```bibtex
+@misc{li2026hebbian,
+  author       = {Li, Yiyuan},
+  title        = {Almost-everywhere convergence to a principal frame in Hebbian/anti-Hebbian subspace learning},
+  year         = {2026},
+  month        = dec,
+  publisher    = {Zenodo},
+  version      = {v1.0.0},
+  doi          = {10.5281/zenodo.24730585},
+  url          = {https://doi.org/10.5281/zenodo.24730585}
+}
 ```
 
 ---
