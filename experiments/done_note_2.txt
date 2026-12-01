@@ -1,0 +1,18 @@
+DONE: Formalized and verified 8 additional global analytic ODE & transverse Hurwitz theorems directly from official IsSolution (0 errors, 0 warnings, 0 sorry, standard axioms only, Lean 4.33.1) plus joint analytical results:
+
+Lean-verified directly from OMA.S_aist_hebbian_antihebbian_global_stability.IsSolution:
+1. M_exp_lower_bound: M(t) >= exp(-t/tau) • M(0) in quadratic-form order for all t >= 0, tau > 0, A.PosDef.
+2. weighted_defect_monotone & defect_forward_invariant & half_defect_exact: exp(4t)(W W^T - 2*tau*M^2) is monotone in quadratic-form order for 0 < tau <= 1/2; cone {W W^T >= 2*tau*M^2} is forward-invariant; exact conservation at tau = 1/2.
+3. cone_finite_time_lower_bound & cone_finite_time_entry (0 < tau < 1/2): if M(0) >= m0*I and C(0) + 2*tau*m0^2*I >= delta*I (delta > 0), then C(t) >= exp(-4t)*(delta - 2*tau*m0^2*exp(-(2/tau - 4)*t))*I for all t >= 0, entering the cone C(t).PosSemidef in finite time T = max(0, log(2*tau*m0^2/delta)/(2/tau - 4)).
+4. M_cone_lower_floor: once C(u).PosSemidef holds for all u >= T and A >= lam_min*I (lam_min >= 0), M(t) >= exp(-(t-T)/tau)*M(T) + 2*tau*lam_min*(1 - exp(-(t-T)/tau))*I for all t >= T.
+5. barrier_hasDerivWithinAt & barrier_deriv_le: exact HasDerivWithinAt for B(t) = tr(W W^T) - 2*tau*tr(M^2) + (2*tau/(3*L))*tr(M^3) along IsSolution, and B'(t) <= -2 tr(W W^T) + 4 tr(M^2) - (2/L) tr(M^3) whenever A <= L*I.
+6. hurwitzLyap2_deriv / hurwitzLyap2_pos / transverse_block_hurwitz: exact parameter-free positive-definite quadratic Lyapunov function for the 2x2 transverse linearization block L_{ij} = [[-4, a*(l1^-1+l2^-1)], [2*(l1+l2), -(tau^-1 + a*(l1/l2+l2/l1))]] (a = tau^-1 - 2 >= 0) for ALL 0 < tau <= 1/2 and ALL l1, l2 > 0, giving normal hyperbolicity and exponential point convergence from set convergence to E_0.
+
+Additional analytical progress & sharp boundary test:
+- Flat-top (Lambda_1 = lam*I_k) global point convergence proved in prose for ALL k >= 1, tau > 0, plus compact-basin spectral perturbation (small splitting of leading eigenvalues) and endpoint perturbation (tau -> 1/2^-).
+- For square k = n, Psi_{2*tau} = 2*tau*Breg(I||P) + Breg(M^-1/2 S M^-1/2 || I) satisfies the exact SOS identity:
+  tau*dPsi = -2*tr((K-X0)(I-2*tau*P^-1)(K-X0)^T) - tr((K-Y0)^2) - 2*tau^2*tr((P^-1-I)^2(2*tau*P^-1+I))
+  (X0 = tau*P^-1 + (1-tau)*I, Y0 = 2*tau*P^-1 + (1-2*tau)*I).
+  This is unconditionally <= 0 for ALL k >= 1 and ALL non-commuting M, S > 0 on P >= 4*tau*I (kappa-independent O(1) region for 0 < tau < 1/4), and on all commuting (M,S,P) with P >= 2*tau*I, but admits a non-commuting near-Jordan counterexample on the boundary p1 = 2*tau, p2 = 10^4, cond(M) ~ 2.4e10 (tau*dPsi = +0.625).
+
+Key open mathematical core remains: ruling out non-equilibrium attractors for k >= 2 with large distinct top-k eigenvalue splitting and 0 < tau < 1/2 on the full absorbing cone P >= 2*tau*I, plus formalizing tau = 1/2 and Lebesgue-null saddle avoidance in Lean 4.

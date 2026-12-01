@@ -1,0 +1,29 @@
+Strict timescale boundary analysis, Lean 4.33.1, 2026-12-01.
+6 modules and 19 public declarations checked.
+
+'HebbianTraceWindowGrowth.corrected_log_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianTraceWindowGrowth.normalized_jacobian_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianTraceWindowGrowth.normalized_jacobian_of_drift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianTraceWindowGrowth.window_exception_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictScaledDivergence.weighted_divergence_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictScaledDivergence.commonField_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictScaledDivergence.common_fderiv_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictScaledDivergence.common_weighted_divergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictScaledPath.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictScaledPath.unpack_feedback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictScaledPath.feedback_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictScaledPath.filter_unchanged' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictScaledPath.hasDerivWithinAt_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictTransverseMode.missing_input_action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictTransverseMode.missing_eigenvector_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianStrictTransverseMode.isolated_mode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianMissingInputVolume.determinant_outgrows_polynomials' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianTransverseFeedback.feedback_coupling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianTransverseFeedback.coupling_entry_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+31eede71a068d7e6ee9f9d95e8812853e63a675511cd4c39fc77e869aa98ec19  HebbianMissingInputVolume.lean
+cab7f11f23c82eddc5b2ebf3347bfacb14c6cdbcd060710fa363812dcd5ccfa7  HebbianStrictScaledDivergence.lean
+02e2b1801854373a8e3bc7074cdd634a3403ea2da5e7f68eed0e907bc30770f3  HebbianStrictScaledPath.lean
+be6552ab8eb3d2649775cc86efaf1522b1def3ed2f18b24898d1a351bf3dbc60  HebbianStrictTransverseMode.lean
+9fd940b928e2754b570ec69d662967ae3f482c7ee4cecf6d628a0a7669f66f22  HebbianTraceWindowGrowth.lean
+05e8f2d0f0afed7ebac722a7003855ff07a2f03c59f28a083e89255bf1016c07  HebbianTransverseFeedback.lean

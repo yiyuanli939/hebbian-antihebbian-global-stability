@@ -1,0 +1,43 @@
+DONE: Codex verified a boundary-persistence theorem directly from the official IsSolution in Lean 4.33.1. Suppose A E = mu E, E^T E = I_k, mu>0. For all 0<tau<1/2 and Lebesgue-almost every initial pair in the official product coordinates, every solution has a T>=0 such that M(t) >= 2 tau ell (1-exp(-(t-T)/tau)) I for t>=T, where A>=ell I>0. The eigenvalue can be anywhere in the spectrum. With det(W(0)E) nonzero, d=det(WE) satisfies d'=2(mu tr(M^-1)-k)d. Bounded d yields arbitrarily late visits to M>=(mu/(k+1))I. At such a late visit the exponentially small negative defect can be absorbed by the existing finite-time cone criterion. The measure lemma below uses Haar slicing along E^T. Files: HebbianEigenvolume.lean and HebbianEigenvolumePersistence.lean; they use HebbianGlobalBounds and CodexHebbianUniformBounds. Full simple-spectrum PCA convergence is a separate target.
+
+import OMAStatements.S_aist_hebbian_antihebbian_global_stability
+
+namespace HebbianEigenvolumePersistence
+open Matrix Set MeasureTheory OMA.S_aist_hebbian_antihebbian_global_stability
+variable {k n : ℕ}
+
+theorem ae_initial_minor {E : Matrix (Fin n) (Fin k) ℝ} (hIso : Eᵀ * E = 1) :
+    ∀ᵐ p : (Fin k → Fin n → ℝ) × (UT k → ℝ), (Matrix.of p.1 * E).det ≠ 0 := by
+  classical
+  let V := (Fin k → Fin n → ℝ) × (UT k → ℝ)
+  have hx : Measure.IsAddHaarMeasure (volume : Measure (Fin n → ℝ)) :=
+    isAddHaarMeasure_volume_pi (Fin n)
+  have hu : Measure.IsAddHaarMeasure (volume : Measure (UT k → ℝ)) :=
+    isAddHaarMeasure_volume_pi (UT k)
+  have hw : Measure.IsAddHaarMeasure (volume : Measure (Fin k → Fin n → ℝ)) :=
+    Measure.pi.isAddHaarMeasure (fun _ : Fin k => (volume : Measure (Fin n → ℝ)))
+  have hv : Measure.IsAddHaarMeasure (volume : Measure V) :=
+    Measure.prod.instIsAddHaarMeasure (volume : Measure (Fin k → Fin n → ℝ))
+      (volume : Measure (UT k → ℝ))
+  let good : Set V := {p | (Matrix.of p.1 * E).det ≠ 0}
+  let L : ℝ →ₗ[ℝ] V := (LinearMap.id : ℝ →ₗ[ℝ] ℝ).smulRight (Matrix.of.symm Eᵀ, 0)
+  have hm : MeasurableSet good := by
+    have hc : Continuous (fun p : V => (Matrix.of p.1 * E).det) := by
+      change Continuous (fun p : (Matrix (Fin k) (Fin n) ℝ) × (UT k → ℝ) => (p.1 * E).det)
+      fun_prop
+    exact (isClosed_eq hc continuous_const).isOpen_compl.measurableSet
+  apply ae_mem_of_ae_add_linearMap_mem L volume volume hm
+  intro p
+  let B := Matrix.of p.1 * E
+  have hfinite := Polynomial.finite_setOfPred_isRoot (Matrix.charpoly_monic (-B)).ne_zero
+  have hroot : ∀ᵐ t : ℝ, ¬(-B).charpoly.IsRoot t := by
+    rw [ae_iff]
+    simpa using hfinite.measure_zero (μ := volume)
+  filter_upwards [hroot] with t ht
+  change ((Matrix.of p.1 + t • Eᵀ) * E).det ≠ 0
+  rw [Matrix.add_mul, Matrix.smul_mul, hIso]
+  change (-B).charpoly.eval t ≠ 0 at ht
+  simpa only [Matrix.eval_charpoly, sub_neg_eq_add, Matrix.scalar_apply,
+    Matrix.smul_one_eq_diagonal, add_comm, B] using ht
+
+end HebbianEigenvolumePersistence

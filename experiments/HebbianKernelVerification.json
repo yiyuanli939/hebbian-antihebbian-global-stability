@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-01",
+  "problem": "aist-hebbian-antihebbian-global-stability",
+  "proof_path": "open-math-agents/proofs/aist-hebbian-antihebbian-global-stability.lean",
+  "pinned_formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "lean": "4.33.1",
+  "strict_flags": [
+    "-DautoImplicit=false",
+    "-DwarningAsError=true"
+  ],
+  "root_statement_guard": true,
+  "axiom_report": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "checks": [
+    {
+      "assembly": "workspace proof",
+      "bytes": 503718,
+      "sha256": "8b123fa610e8db729c72251486751ff1450af5844f3ccf255a9af81157cea50d",
+      "checker": {
+        "file": "proofs/aist-hebbian-antihebbian-global-stability.lean",
+        "type": "proof",
+        "problem": "aist-hebbian-antihebbian-global-stability",
+        "ok": true,
+        "kind": "open",
+        "polarity": "proof",
+        "theorem": "OMA.solution",
+        "imports": "OMAStatements.S_aist_hebbian_antihebbian_global_stability",
+        "errors": [],
+        "target": "type_of% @OMA.S_aist_hebbian_antihebbian_global_stability.main",
+        "decl": "OMA.S_aist_hebbian_antihebbian_global_stability.main",
+        "prerequisite": "statements/aist-hebbian-antihebbian-global-stability.lean",
+        "verdict": "accepted",
+        "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+        "log": "OMA_AUDIT_45f97558fbed3bacac7ee4a8fa9ed658\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      }
+    },
+    {
+      "assembly": "independent assembly",
+      "bytes": 474311,
+      "sha256": "96a0b5d951f355eaf41e5ddfb40c8af4323a2b9fc6490713566973bcc83d74ee",
+      "checker": {
+        "file": "proofs/aist-hebbian-antihebbian-global-stability.lean",
+        "type": "proof",
+        "problem": "aist-hebbian-antihebbian-global-stability",
+        "ok": true,
+        "kind": "open",
+        "polarity": "proof",
+        "theorem": "OMA.solution",
+        "imports": "OMAStatements.S_aist_hebbian_antihebbian_global_stability",
+        "errors": [],
+        "target": "type_of% @OMA.S_aist_hebbian_antihebbian_global_stability.main",
+        "decl": "OMA.S_aist_hebbian_antihebbian_global_stability.main",
+        "prerequisite": "statements/aist-hebbian-antihebbian-global-stability.lean",
+        "verdict": "accepted",
+        "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+        "log": "OMA_AUDIT_588facec3ac433f21a2f8ff5a9f483b0\n'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      }
+    }
+  ]
+}

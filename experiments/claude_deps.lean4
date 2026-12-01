@@ -1,0 +1,25 @@
+import Lean
+open Lean
+
+/-- Constants of module `idx` reachable from the given roots through types and values. -/
+partial def collect (env : Environment) (idx : ModuleIdx) (acc : NameSet) : List Name → NameSet
+  | [] => acc
+  | n :: rest =>
+    if acc.contains n then collect env idx acc rest else
+    match env.find? n with
+    | none => collect env idx acc rest
+    | some ci =>
+      if env.getModuleIdxFor? n != some idx then collect env idx acc rest else
+      let used := ci.type.getUsedConstants ++
+        (match ci.value? (allowOpaque := true) with | some v => v.getUsedConstants | none => #[])
+      collect env idx (acc.insert n) (used.toList ++ rest)
+
+unsafe def main (args : List String) : IO Unit := do
+  let modName := args[0]!.toName
+  let roots := (args.drop 1).map String.toName
+  initSearchPath (← findSysroot)
+  let env ← importModules #[{ module := modName }] {}
+  let some idx := env.getModuleIdx? modName | throw <| IO.userError "module not found"
+  let needed := collect env idx {} roots
+  for n in needed.toList do
+    IO.println n

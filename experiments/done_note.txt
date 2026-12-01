@@ -1,0 +1,52 @@
+DONE: Verified 7 general-tau Lean 4 lemmas (0 errors/warnings/sorry, Lean 4.33.1 vs OMAStatements.S_aist_hebbian_antihebbian_global_stability):
+1. eq_filter_orthonormal: rhsW = 0 & rhsM = 0 => (M^-1*W)*(M^-1*W)^T = 1.
+2. hebbian_coupling_identity: tau • (rhsM * M) = (W W^T - M^2) + (1/2) • (rhsW * W^T).
+3. hebbian_symm_diff_identity: symmetric W W^T - 2*tau*M^2 identity derived from (2).
+4. hebbian_Z_ode_identity: exact O(k)-invariant ODE for Z = W^T M^-1 W and Y = F^T F (all 1 <= k <= n, A^T = A, M.PosDef, tau != 0):
+   dZ/dt = (tau^-1 - 4) Z + 4*tau*A - tau^-1 (Y - 2*tau*I) A (Y - 2*tau*I).
+5. hebbian_energy_trace_cancellation + scalar_lyap_nonneg: exact +/- 4 tr(W A W^T) cancellation in d/dt(tr(W A W^T) + 4*tau*tr(M^3/3 - M^2/2)), yielding an exact global Lyapunov function for ALL k >= 1, tau > 0 when Lambda_1 = lam * I_k.
+6. hebbian_barrier_trace_identity: exact trace derivative for @mattk7's coercive barrier B(W,M) = tr(W W^T) - 2*tau*tr(M^2) + (2*tau/(3*L))*tr(M^3).
+
+Refuted on P >= 2*tau*I: Breg(P||I) = tr(P) - log det(P) - k (dPhi = -4 tr(P^-1(P-I)^2) - 2 tr(M^-1 dM/dt (P - (1+2*tau)I + 2*tau P^-1))), Jeff(P,I), Frob_YZ, and G1 = (1/4)||M^-1/2 dW/dt A^-1/2||_F^2 (scalar A=1 counterexample: P=3, M=3/2, tau=0.35 => dG1/dt = 1.5/tau - 2/3 > 0).
+
+Compiled Lean 4 code:
+theorem hebbian_coupling_identity {k n : ℕ} (τ : ℝ) (hτ : τ ≠ 0)
+    (A : Matrix (Fin n) (Fin n) ℝ) (W : Matrix (Fin k) (Fin n) ℝ)
+    (M : Matrix (Fin k) (Fin k) ℝ) (hM : M.PosDef) :
+    τ • (rhsM τ A W M * M) = (W * Wᵀ - M * M) + (1 / 2 : ℝ) • (rhsW A W M * Wᵀ) := by
+  have hdet : IsUnit M.det := (Matrix.isUnit_iff_isUnit_det M).mp hM.isUnit
+  have hMinvM : M⁻¹ * M = 1 := Matrix.nonsing_inv_mul M hdet
+  have hL : τ • (rhsM τ A W M * M) = M⁻¹ * W * A * Wᵀ - M * M := by
+    simp only [rhsM, Matrix.smul_mul, smul_smul, mul_inv_cancel₀ hτ, one_smul,
+      Matrix.sub_mul, Matrix.mul_assoc, hMinvM, Matrix.mul_one]
+  have hR : (1 / 2 : ℝ) • (rhsW A W M * Wᵀ) = M⁻¹ * W * A * Wᵀ - W * Wᵀ := by
+    simp only [rhsW, Matrix.smul_mul, smul_smul, Matrix.sub_mul, Matrix.mul_assoc]; norm_num
+  rw [hL, hR]; ext i j; simp only [Matrix.add_apply, Matrix.sub_apply]; ring
+
+theorem hebbian_Z_ode_identity {k n : ℕ} (τ : ℝ) (hτ : τ ≠ 0)
+    (A : Matrix (Fin n) (Fin n) ℝ) (hA : Aᵀ = A)
+    (W : Matrix (Fin k) (Fin n) ℝ) (M : Matrix (Fin k) (Fin k) ℝ) (hM : M.PosDef) :
+    let F := M⁻¹ * W; let Y := Fᵀ * F; let Z := Wᵀ * M⁻¹ * W
+    (rhsW A W M)ᵀ * M⁻¹ * W + Wᵀ * M⁻¹ * rhsW A W M - Wᵀ * M⁻¹ * rhsM τ A W M * M⁻¹ * W =
+      (τ⁻¹ - 4) • Z + (4 * τ) • A -
+        τ⁻¹ • ((Y - (2 * τ) • (1 : Matrix (Fin n) (Fin n) ℝ)) * A *
+               (Y - (2 * τ) • (1 : Matrix (Fin n) (Fin n) ℝ))) := by
+  intro F Y Z
+  have hMT : Mᵀ = M := (Matrix.isHermitian_iff_isSymm.mp hM.isHermitian).eq
+  have hMinvT : (M⁻¹)ᵀ = M⁻¹ := by rw [Matrix.transpose_nonsing_inv, hMT]
+  have hdet : IsUnit M.det := (Matrix.isUnit_iff_isUnit_det M).mp hM.isUnit
+  have hMinvM : M⁻¹ * M = 1 := Matrix.nonsing_inv_mul M hdet
+  have hY : Y = Wᵀ * M⁻¹ * M⁻¹ * W := by simp only [Y, F, Matrix.transpose_mul, hMinvT, Matrix.mul_assoc]
+  have h1 : (rhsW A W M)ᵀ * M⁻¹ * W = (2 : ℝ) • (A * Y - Z) := by
+    simp only [rhsW, Matrix.transpose_smul, Matrix.transpose_sub, Matrix.transpose_mul, hA, hMinvT, Matrix.smul_mul, Matrix.sub_mul, Matrix.mul_assoc, hY, Z]
+  have h2 : Wᵀ * M⁻¹ * rhsW A W M = (2 : ℝ) • (Y * A - Z) := by
+    simp only [rhsW, Matrix.mul_smul, Matrix.mul_sub, Matrix.mul_assoc, hY, Z]
+  have h3 : Wᵀ * M⁻¹ * rhsM τ A W M * M⁻¹ * W = τ⁻¹ • (Y * A * Y - Z) := by
+    simp only [rhsM, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_assoc, hY, Z]
+    have hMM : M⁻¹ * (M * (M⁻¹ * W)) = M⁻¹ * W := by rw [← Matrix.mul_assoc, hMinvM, Matrix.one_mul]
+    rw [hMM]
+  have hsq : (Y - (2 * τ) • (1 : Matrix (Fin n) (Fin n) ℝ)) * A * (Y - (2 * τ) • (1 : Matrix (Fin n) (Fin n) ℝ)) =
+      Y * A * Y - (2 * τ) • (A * Y + Y * A) + (4 * τ * τ) • A := by
+    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
+    ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring
+  rw [h1, h2, h3, hsq]; ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; field_simp [hτ]; ring

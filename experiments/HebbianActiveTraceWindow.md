@@ -1,0 +1,23 @@
+# A second null-basin argument for collapse types with small selected trace
+
+Write the input eigenvalues in descending order. For each strict $0<\tau<1/2$, a mixed collapsing trajectory can have an active rank $r$ and a selected multiset $I$ of $r$ input eigenvalues. The set of collapsing initial conditions with
+$$ S_I:=\sum_{i\in I}\lambda_i<2\tau\operatorname{tr}A$$
+is Lebesgue null. In particular, if $2\tau\operatorname{tr}A>\sum_{i=1}^{k-1}\lambda_i$, all collapsing initial conditions are null. The threshold is strictly below the endpoint for any fixed positive definite $A$. The full manuscript has a separate proof for the complementary range. Here its fast cone estimates, synchronized blow-up and center-stable trapping are unnecessary.
+
+## The active trace has a limit
+
+Use only Sections 1–2 of HebbianGeneralCollapse.md: on a mixed collapsing trajectory there are separated frames with $M$ diagonal by blocks $(B,D)$, $B$ bounded uniformly positive, $D\to0$, and the pair $(X,B)$ solves the same $r$-output ODE up to additive forcing $(UY,0)$ with integrable norm. Thus its bounded trajectory is an asymptotic pseudotrajectory: a smooth compactly supported extension of the field agreeing on a neighborhood of its compact tail has a global Lipschitz constant $L$; for any fixed time horizon $T$, the Gronwall error is at most $e^{LT}\int_t^{t+T}\|UY\|$. The omega-limit set is internally chain transitive. For completeness, every point of the late orbit approaches its omega-limit set uniformly as initial time tends to infinity. Join arbitrarily late visits close to two given limit points, taken at least $2T$ apart, by dividing the interval between them into pieces of lengths in $[T,2T]$. At subdivision points approximate the orbit by nearest limit points. The pseudotrajectory and uniform continuity bounds make each resulting jump arbitrarily small. Time-translate compactness gives invariance inside the region where the field is unmodified.
+
+Spectral peeling (HebbianSpectralPeeling.md, Sections 1–3) now puts the whole active omega-limit set in the equilibrium locus. For equilibria of rank $r$, $B=FAF^\top$, $FF^\top=I_r$ and $A$ preserves the row space, so $\operatorname{tr} B$ equals a sum of $r$ input eigenvalues. This finite list and connectedness of the omega-limit set prove that $\operatorname{tr}M=\operatorname{tr}B+\operatorname{tr}D\to S_I$. No phase limit or rates are needed. The existence of $I$ in this assertion refers to a fixed limiting trace; coincident sums do not need to be distinguished.
+
+## A weighted Jacobian distinguishes these traces
+
+Set $s=e^{t/\tau}, P=sM, R=s^{2\tau}W$. The nonautonomous flow in Euclidean $R$ and symmetric positive definite $P$ satisfies
+$$R'=2\tau P^{-1}RA,\quad P'=Q=FAF^\top,\quad F=s^{1-2\tau}P^{-1}R.$$
+For the $R$ block the divergence is $2\tau\operatorname{tr}(P^{-1})\operatorname{tr} A$. For the symmetric $P$ block, the linearized operator is $Y\mapsto-P^{-1}YQ-QYP^{-1}$ with trace $-\operatorname{tr}(P^{-1})\operatorname{tr}Q-\operatorname{tr}(P^{-1}Q)$: this follows by adding coefficients of the independent diagonal and off-diagonal entries in a $P$ eigenbasis. With density $\det P$ the last term cancels by Jacobi's determinant formula. Thus with $D_1=\operatorname{tr}(P^{-1}), B_1=\operatorname{tr}P$ the flow Jacobian has
+$$ (\log J_s)'=D_1(2\tau\operatorname{tr}A-B_1'),\qquad D_1'\le0.$$
+For a collapsing trajectory with $S_I<2\tau\operatorname{tr}A$, fix $S_I<U<2\tau\operatorname{tr} A$, and $s_0$ large enough that $B_1(s)\le Us$ on the tail. Integration by parts bounds $\int_{s_0}^sD_1 B_1'\le U\int_{s_0}^s D_1+O(1)$, since $D_1$ decreases. Furthermore $sD_1=\operatorname{tr} M^{-1}\to\infty$; consequently $\int_{s_0}^sD_1/\log s\to\infty$ (here the integral is divided by $\log s$ after integration). Along each such trajectory $J_s$ eventually exceeds any polynomial in $s$.
+
+On a compact initial set $K$, the cubic dissipativity estimate gives common time-uniform bounds on $W,M$. Therefore the flow image at time $s$ lies in a box of width $O_K(s^{2\tau})$ in $R$ and $O_K(s)$ in $P$, with weight $\det P\le O_K(s^k)$. Injectivity of the flow and change of variables give $\int_K J_s\det P(1)\,dR(1)dP(1)=O_K(s^{2\tau kn+k(k+1)/2+k})$. Fatou's lemma for integer $s$ applied after division by this power excludes a positive-measure set of such collapsing trajectories. Compact exhaustion proves the result globally.
+
+The trace test is genuinely one-sided. Collapse in a high selected-trace block may have many stable directions and negative full divergence even while individual transverse directions are unstable. This argument by itself cannot eliminate such blocks.

@@ -1,0 +1,157 @@
+Codex Lean declaration audit
+
+Lean (version 4.33.1, arm64-apple-darwin24.6.0, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+formal-conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+
+Each source file was independently compiled with the pinned Lean environment. A copy of each exact source was extended by one #print axioms command per public theorem. All 9 processes exited 0. The imported Gemini module was compiled to its own .olean first. No official problem proof is used by the declarations below.
+
+Imported dependency: HebbianGlobalBounds.lean (SHA-256 51d896165a2794f52551d0313745eab81a1c90aac30bb82b8fb4d6b30274d441)
+Codex source modules: 9; public theorems: 39 (including the concurrently added CheckFb witness).
+
+HebbianCone.lean (5 theorems), SHA-256 2b7ddb28574ded1d6417a04b3b14c6a3a70266db23386ec54e47b3099018d365
+'HebbianCone.hebbian_diff_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianCone.weighted_defect_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianCone.weighted_defect_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianCone.defect_forward_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianCone.half_defect_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+HebbianFlatTopBounds.lean (14 theorems), SHA-256 0cf6e9c78d2751091d05910a1c00c0673e20731d403508ca163540ec2c091d7e
+'HebbianFlatTop.potential_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.potential_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.dissipation_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.dissipation_ge_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.dissipation_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.sum_dissipation_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.blockEnergy_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.blockEnergy_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.blockEnergy_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.complement_energy_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.quotient_energy_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.complement_dissipation_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.complement_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianFlatTop.complement_trace_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+HebbianBarrierComparison.lean (5 theorems), SHA-256 e19aa86a11c698eb841aad1df93b23890ff24213fbdbcffcda1c9fd632b90712
+'HebbianBarrierComparison.no_downcrossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianBarrierComparison.protected_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianBarrierComparison.affine_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianBarrierComparison.exponential_gate_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianBarrierComparison.collapse_below_exponential_gate' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+HebbianConditionWindow.lean (1 theorem), SHA-256 20bf0012fc286901646eb810fe2523d584e4b4a806bb5be41c783accb2d61acc
+'HebbianConditionWindow.absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+HebbianLyapunovWindow.lean (1 theorem), SHA-256 b7c36c52211912543b22363eb4588d0359dc9f74586a7543df422dfa4b644856
+'HebbianLyapunovWindow.absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+HebbianEnvelopeIdentity.lean (4 theorems), SHA-256 836dd6973f0801a67c28bad26d23754fdbb54959cb089ab921af91e90f560eea
+'HebbianEnvelope.reciprocal_square' depends on axioms: [propext]
+'HebbianEnvelope.trace_completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianEnvelope.residual_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianEnvelope.residual_pairing_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+HebbianSpectralPeeling.lean (7 theorems), SHA-256 3310cd06f70d5a18c90110adcc2aa030e7ac3a787681aa013bf6dfe26d07c56e
+'HebbianSpectralPeeling.rhsW_eigenvector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianSpectralPeeling.inverse_gap_posSemidef' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianSpectralPeeling.response_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianSpectralPeeling.response_energy_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianSpectralPeeling.response_energy_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianSpectralPeeling.zero_dissipation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianSpectralPeeling.pinning_at_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+CodexHebbianUniformBounds.lean (1 theorem), SHA-256 7317faa590fb4e48fa7b5d741b8df4be2f9c405637565632571fe454df3f7e36
+'CodexHebbianUniformBounds.uniform_trace_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+CodexFbWitness.lean (1 theorem), SHA-256 d31d128b59fa2aeb217f7eb94a4fcf2199822846048a1d4bb5e3c7002ca18159
+'CheckFb.eval_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+To reproduce from the project root, set P=$PWD/open-math-agents/.oma/formal-conjectures, S=$PWD/experiments and T=$(mktemp -d). In "$P", run lake env lean -R "$S" -o "$T/HebbianGlobalBounds.olean" "$S/HebbianGlobalBounds.lean". Copy each named source file into "$T", append the corresponding #print axioms commands, and run lake env sh -c 'export LEAN_PATH="$1:$LEAN_PATH"; exec lean "$2"' sh "$T" "$T/<source>.lean".
+
+Appendix. Independent checks of concurrent project files outside the 9 Codex modules. Results are specific to each recorded source hash. These entries supersede earlier drafts.
+
+HebbianEigenvolume.lean
+Exit status 0; source SHA-256 7cfae949f4634871895c8dd704c682116e7b4547e21c89547fc83116716d97b5; public theorems 5
+'HebbianEigenvolume.det_deriv_of_left_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianEigenvolume.vol_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianEigenvolume.weighted_vol_sq_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianEigenvolume.vol_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianEigenvolume.recurrent_inverse_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+HebbianUniformBounds.lean
+Exit status 0; source SHA-256 f500a726769306dc939ee93172f9e74138adf26dd42a9e498b3e735b2cc2e9ea; public theorems 28
+'HebbianUniformBounds.isHermitian_trace_sq_eq_sum_eigenvalues_sq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'HebbianUniformBounds.isHermitian_trace_cube_eq_sum_eigenvalues_cube' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'HebbianUniformBounds.scalar_quad_sub_cube_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.posDef_quad_sub_cube_trace_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.trace_mul_transpose_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_hasDerivWithinAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_deriv_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_gronwall_deriv_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrierCeilingSharp_le_barrierCeiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_exp_weighted_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_global_upper_bound_of_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_global_upper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_M_part_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_coercive_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_coercive_M_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.barrier_coercive_M_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.global_uniform_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.exists_uniform_trace_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.F3_eq_simplified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.k1_lyapunov_alg_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.k1_lyapunov_alg_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.k1_w_norm_sq_exp_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.k1_w_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.k1_F3_hasDerivWithinAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.k1_F3_deriv_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.k1_F3_monotoneOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianUniformBounds.k1_F3_deriv_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Later in-progress snapshots, taken at 18:41–18:43 UTC. The project was being actively edited during the audit. A failure below describes only the printed SHA-256, not a later revision.
+
+CodexCollapseFastTime.lean SHA-256 8c36f05f6c6a04716583fb8a571db475ee76fe5c9c2fbec0cca708753e3239e1
+Exit status 1, 3 public theorems
+CodexCollapseFastTime.lean:41:10: error: Application type mismatch: The argument
+CodexCollapseFastTime.lean:69:6: error: `dsimp` made no progress
+CodexCollapseFastTime.lean:106:23: error(lean.unknownIdentifier): Unknown identifier `left_mem_Ici`
+CodexCollapseFastTime.lean:123:70: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+'CodexCollapseFastTime.bounded_growth_nonpos' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'CodexCollapseFastTime.signed_energy_capture' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'CodexCollapseFastTime.weighted_signed_trace' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+CodexHebbianChainLyapunov.lean SHA-256 15ff934ae485e240c7b5d6ca93070c35e72687c2872664489158eb0b50813f3a
+Exit status 1, 1 public theorems
+CodexHebbianChainLyapunov.lean:40:7: error(lean.invalidField): Invalid field `uniformContinuous`: The environment does not contain `Continuous.uniformContinuous`, so it is not possible to project the field `uniformContinuous` from an expression
+'HebbianChainLyapunov.constant_of_finite_stationary_values' depends on axioms: [propext,
+
+HebbianEigenvolumePersistence.lean SHA-256 23522d020bcf0a982c210482379e2bb08fdb10083f5a8cbe7243dc0f049173d7
+Exit status 1, 5 public theorems
+HebbianEigenvolumePersistence.lean:207:8: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+HebbianEigenvolumePersistence.lean:208:8: error: No goals to be solved
+'HebbianEigenvolumePersistence.recurrent_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianEigenvolumePersistence.eventually_in_cone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianEigenvolumePersistence.tail_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianEigenvolumePersistence.ae_initial_minor' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'HebbianEigenvolumePersistence.ae_tail_lower_bound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+HebbianCompetingVolumes.lean SHA-256 30f7416eb083adb4450625d62e1440eccd945f399d46814e4c6580c4fb26b73f
+Exit status 0, 3 public theorems
+'HebbianCompetingVolumes.lower_volume_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianCompetingVolumes.log_volume_competition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianCompetingVolumes.no_joint_volume_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianCompetingVolumes.log_volume_competition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianCompetingVolumes.no_joint_volume_return' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianCompetingVolumes.lower_volume_exp_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+HebbianTrappedFibers.lean SHA-256 44e9af4e3490dd433b3ab18df66d49d16590106fd757e48ad382a6fde1b68e59
+Exit status 0, 4 public theorems
+'HebbianTrappedFibers.trapped_section_subsingleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianTrappedFibers.trapped_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianTrappedFibers.cone_step_of_approx' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HebbianTrappedFibers.exists_ball_trapped_null' depends on axioms: [propext, Classical.choice, Quot.sound]
+

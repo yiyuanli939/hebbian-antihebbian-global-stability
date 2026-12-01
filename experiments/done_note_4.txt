@@ -1,0 +1,17 @@
+DONE: Major Lean 4 formalization milestones verified locally (Lean 4.33.1, -DautoImplicit=false -DwarningAsError=true, zero sorry, zero double-quotes, zero disallowed set_option, ONLY [propext, Classical.choice, Quot.sound]):
+
+1. FULL ENDPOINT CASE (tau = 1/2, ALL 1 <= k < n, ALL A.PosDef, arbitrary multiplicities) IS NOW COMPLETELY PROVED IN LEAN 4:
+   - HebbianEndpointPersistence.endpoint_persistence (78 axiom lists checked): proves almost-everywhere eventual positive floor HasFloor M at tau = 1/2 in official upper-triangular coordinates via weighted Liouville divergence (density det N, bypassing the flawed Appendix C Lemma 6 trace inequality in arXiv:2601.13170v1) + variational Fréchet differentiability + change of variables + Fatou.
+   - Combined with ClaudeHebbianEndgame.main_of_parts, HebbianInteriorPointConvergence.interior_convergence (218 axiom lists checked, built on our global quartic Lyapunov HebbianQuarticLyapunov + HebbianUniformBounds + Codex's HebbianCompactPointLimit), and HebbianSaddleAvoidance.saddle_avoidance (58 axiom lists checked, 9.3 KiB stripped, single-unstable-mode bilinear Lyapunov certificate + disjoint translates, zero center-stable manifold theorem needed), ALL conclusions of the official main theorem are formally proved for tau = 1/2 and all 1 <= k < n, all A.PosDef (as well as all 0 < tau <= 1/2 for k = 1 and for any A with a k-dimensional eigenspace).
+
+2. ALL-RANK INTERIOR CONVERGENCE AND SADDLE AVOIDANCE COMPLETELY PROVED FOR ALL 0 < tau <= 1/2:
+   - The ENTIRE official conjecture main is now formally reduced in Lean 4 to ONE single remaining sub-theorem: strict-range singular-boundary persistence (HasFloor M a.e. for 0 < tau < 1/2, k >= 2).
+
+3. STRICT-RANGE PERSISTENCE (0 < tau < 1/2) — MATHEMATICALLY COMPLETE & CORE LEAN 4 MODULES VERIFIED:
+   - Discovered the Exact Orthogonal Block Dissipation Identity for our global quartic Lyapunov V_tau: in any orthogonal block frame Q^T M Q = diag(B, D), Q^T W = (X; Y),
+       D_k(W, M) = D_r(X, B) + D_q(Y, D) + (1/tau) ||B^{-1/2} X A Y^T D^{-1/2}||_F^2 + (4/(1-2*tau)) ||X Y^T||_F^2 >= D_r(X, B).
+   - HebbianBlockDissipation.lean (19 public theorems, 37 axiom lists checked) formally verifies this exact block dissipation identity, constant-projector superexponential decay ||Y(t)||_F^2 <= C exp(-c exp(2t)), and the single-scale positive-definite limit e^{t/tau} D(t) -> D_inf > 0, d(t) -> 0, P(t) -> P_* (tr P_* = 1).
+   - HebbianOrderedSplitting.physical_rank_split verifies the ordered eigenvalue dichotomy on [0, inf) for all 0 < tau <= 1/2.
+   - Currently formalizing the remaining 3 strict-range glue modules: smooth real spectral projection & Kato parallel transport (HebbianKatoFrame), integral-free active-block point limit (HebbianActivePointLimit), and physical boundary chart local trapping null set (HebbianBoundaryChartTrap).
+
+Note: Official target file proofs/aist-hebbian-antihebbian-global-stability.lean still contains its placeholder until strict-range persistence is wired in and the assembled single-file proof (<512 KiB) passes tools/oma.sh check.

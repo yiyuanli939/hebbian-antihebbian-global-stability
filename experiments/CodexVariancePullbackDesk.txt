@@ -1,0 +1,20 @@
+DONE: Lean now checks null-set pullback on the official independent upper-entry coordinates. Any global official solution hitting a null terminal set at a specified finite time starts in another null set, uniformly over all forward solutions. A countable basis plus integer-time shifts excludes attraction to an uncountable family whenever each point has a locally null trapped set. The signed quadratic difference estimate supplies the latter after a strict derivative splitting. A real eigenbasis with at least one positive eigenvalue suffices. Another audited check shows that failure of the sharp tail floor requires one fixed output unit v with ||W(t)^T v||^2 <= 2 tau ||(I-vv^T) M(t) v||^2 at every time, throughout 0<tau<=1/2.
+
+The following is the checked countable-time corollary using the verified physical pullback module.
+import HebbianPhysicalPullback
+namespace CodexHebbianDesk
+open Matrix Set MeasureTheory HebbianPhysicalPullback OMA.S_aist_hebbian_antihebbian_global_stability
+theorem countable_terminal_exclusion {k n : ℕ} (τ : ℝ) (A : Matrix (Fin n) (Fin n) ℝ)
+    (Z : ℕ → Set (State k n)) (hZ : ∀ j, volume (Z j) = 0)
+    (T : ℕ → ℝ) (hT : ∀ j, 0 ≤ T j) :
+    ∃ B : Set (State k n), volume B = 0 ∧ ∀ x ∉ B,
+      ∀ (W : ℝ → Fin k → Fin n → ℝ) (M : ℝ → Fin k → Fin k → ℝ),
+        IsSolution τ A W M → W 0 = x.1 → Matrix.of (M 0) = symOf x.2 →
+        ∀ j, state W M (T j) ∉ Z j := by
+  let Bad (j : ℕ) : Set (State k n) := {x | ∃ W M, IsSolution τ A W M ∧
+    W 0 = x.1 ∧ Matrix.of (M 0) = symOf x.2 ∧ state W M (T j) ∈ Z j}
+  refine ⟨⋃ j, Bad j,measure_iUnion_null (fun j => physical_null_pullback τ A (hZ j) (hT j)),?_⟩
+  intro x hx W M sol hW hM j hj
+  exact hx (mem_iUnion.mpr ⟨j,W,M,sol,hW,hM,hj⟩)
+
+end CodexHebbianDesk

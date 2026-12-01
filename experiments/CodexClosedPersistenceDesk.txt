@@ -1,0 +1,18 @@
+DONE: Lean 4.33.1 verifies new results from the official IsSolution on the entire 0<tau<=1/2 range. Write G=WW^T, J=M^-1 W A W^T M^-1, a=c exp(-t/tau). For every c>=0, d[e^(4t)(G-2 tau(M-aI)^2)]/dt=4e^(4t)[(1-2tau)(M-aI)^2+aJ]>=0. A positive definite initial G-2tau(M-cI)^2 for any c suffices for M(t)>=2 tau ell(1-exp(-(t-T)/tau))I at all t>=T, for any positive spectral floor ell of A. Includes arbitrary simple spectra and all full-row-rank W with M0=mI, and extends to anisotropic feedback. For arbitrary initial feedback, failure of the tail estimate forces lambda_min(M(t))<=sqrt(K/(2tau))exp(-2t) whenever G0-2tau M0^2>=-KI. A single fixed nonzero output v then has v^T(G-2tau M^2)v<=0 at all times by compact nested intersection. For strict tau<1/2, 4(1-2tau) times the integral from 0 to T of e^(4t)||M(t)v||^2 is bounded by -v^T(G0-2tau M0^2)v independently of T. This narrows the exceptional basin question to one fixed direction per trajectory. Twenty-two checked declarations, only standard axioms. Main PCA point convergence and general full-measure exclusion are still being formalized.
+
+The following is one audited corollary, using the checked helper modules HebbianCenteredCone and HebbianClosedPersistence.
+import HebbianCenteredCone
+
+namespace CodexHebbianDesk
+open Matrix OMA.S_aist_hebbian_antihebbian_global_stability HebbianCenteredCone HebbianClosedPersistence
+variable {k n : ℕ} {τ ℓ : ℝ} {A : Matrix (Fin n) (Fin n) ℝ}
+  {W : ℝ → Fin k → Fin n → ℝ} {M : ℝ → Fin k → Fin k → ℝ}
+theorem tail_from_positive_center (hτ : 0 < τ) (hhalf : τ ≤ 1/2) (hA : A.PosDef)
+    (sol : IsSolution τ A W M) (hℓ : 0 < ℓ)
+    (hAlo : ∀ x, ℓ*(x ⬝ᵥ x) ≤ x ⬝ᵥ (A *ᵥ x)) {c : ℝ} (hc : 0 ≤ c)
+    (hC : (centeredDefect τ c (Matrix.of (W 0)) (Matrix.of (M 0))).PosDef) : TailFloor τ ℓ M := by
+  obtain ⟨δ,hδ,h0⟩ := HebbianEigenvolumePersistence.exists_positive_floor hC
+  obtain ⟨β,hβ,hg⟩ := relative_gram_from_center hτ hhalf hA sol hc hδ h0
+  exact tail_from_relative_gram hτ hhalf hA sol hℓ hAlo hβ hg
+
+end CodexHebbianDesk
