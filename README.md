@@ -14,13 +14,15 @@ Machine-verified **Lean 4** proof and full research archive resolving the **Lips
 
 Let $A \in \mathbb{R}^{n \times n}$ be symmetric positive definite with eigenvalues $\lambda_1 \ge \dots \ge \lambda_n > 0$ and an outer eigengap $\lambda_k > c \ge \lambda_{k+1}$ for $1 \le k < n$. Consider the Hebbian/anti-Hebbian principal-subspace ODE for $W(t) \in \mathbb{R}^{k \times n}$ and $M(t) \in \mathrm{Sym}_k^+$:
 
-$$\frac{1}{2}\dot{W} = M^{-1} W A - W, \qquad \tau \dot{M} = M^{-1} W A W^\top M^{-1} - M.$$
+$$
+\frac{1}{2}\dot{W} = M^{-1} W A - W, \qquad \tau \dot{M} = M^{-1} W A W^\top M^{-1} - M.
+$$
 
-**Main Result (`OMA.S_aist_hebbian_antihebbian_global_stability.main`)**: For **every** $1 \le k < n$, **every** symmetric positive definite $A \in \mathbb{R}^{n \times n}$ with $\dim(\operatorname{topSpace}(A, c)) = k$, and **every** timescale ratio $0 < \tau \le 1/2$, there exists a Lebesgue-null set $Z \subset \mathbb{R}^{k \times n} \times \mathrm{Sym}_k$ such that every global solution $(W, M)$ with $(W(0), M(0)) \notin Z$ and $M(0) \succ 0$ converges as $t \to \infty$ to an equilibrium $(W^*, M^*)$ satisfying:
-1. $M^* \succ 0$,
-2. $\dot{W}(W^*, M^*) = 0$ and $\dot{M}(W^*, M^*) = 0$,
-3. Orthonormal neural filters $F^* (F^*)^\top = I_k$ where $F^* = (M^*)^{-1} W^*$,
-4. $\operatorname{rowspan}(F^*) = \operatorname{topSpace}(A, c)$ (the principal $k$-dimensional eigenspace of $A$).
+**Main Result (`OMA.S_aist_hebbian_antihebbian_global_stability.main`)**: For **every** $1 \le k < n$, **every** symmetric positive definite $A \in \mathbb{R}^{n \times n}$ with $\dim(\mathrm{topSpace}(A, c)) = k$, and **every** timescale ratio $0 < \tau \le 1/2$, there exists a Lebesgue-null set $Z \subset \mathbb{R}^{k \times n} \times \mathrm{Sym}_k$ such that every global solution $(W, M)$ with $(W(0), M(0)) \notin Z$ and $M(0) \succ 0$ converges as $t \to \infty$ to an equilibrium $(W^{\ast}, M^{\ast})$ satisfying:
+1. $M^{\ast} \succ 0$,
+2. $\dot{W}(W^{\ast}, M^{\ast}) = 0$ and $\dot{M}(W^{\ast}, M^{\ast}) = 0$,
+3. Orthonormal neural filters $F^{\ast} (F^{\ast})^\top = I_k$ where $F^{\ast} = (M^{\ast})^{-1} W^{\ast}$,
+4. $\mathrm{rowspan}(F^{\ast}) = \mathrm{topSpace}(A, c)$ (the principal $k$-dimensional eigenspace of $A$).
 
 The Lean 4 formalization uses **no `sorry`**, **no custom axioms**, and depends solely on the standard axioms `[propext, Classical.choice, Quot.sound]`.
 
@@ -31,13 +33,21 @@ The Lean 4 formalization uses **no `sorry`**, **no custom axioms**, and depends 
 The complete formal proof combines four modular components assembled into [`proof/aist-hebbian-antihebbian-global-stability.lean`](proof/aist-hebbian-antihebbian-global-stability.lean):
 
 1. **Unified Persistence Across All $0 < \tau \le 1/2$ (`HebbianConditional*`, `HebbianPhysicalWindow`)**
-   - On every fixed initial-feedback slice $M(0) = M_0$, the signed Frobenius energy $E = \|\Delta W\|_F^2 - \tau \|\Delta M\|_F^2$ between two solutions satisfies $E' + 4E \ge 0$, guaranteeing slice injectivity and controlling the conditional tangent Gram form $G = X^\top X - \tau Y^\top Y$.
-   - Projecting onto $\ker F$ yields conditional volume growth $(\log\det G)' + 4kn \ge 4\lambda_{\min}(A)(n-k)\operatorname{tr}(M^{-1})$, which combined with global uniform boundedness and Fatou's lemma excludes singular collapse ($\liminf \lambda_{\min}(M) = 0$) outside a Lebesgue-null set across the entire range $0 < \tau \le 1/2$ (including arbitrary eigenvalue multiplicities and repairing the instantaneous trace comparison in Appendix C of the preprint at $\tau = 1/2$).
+   - On every fixed initial-feedback slice $M(0) = M_0$, the signed Frobenius energy $`E = \|\Delta W\|_F^2 - \tau \|\Delta M\|_F^2`$ between two solutions satisfies $E' + 4E \ge 0$, guaranteeing slice injectivity and controlling the conditional tangent Gram form $G = X^\top X - \tau Y^\top Y$.
+   - Projecting onto $\ker F$ yields conditional volume growth $(\log\det G)' + 4kn \ge 4\lambda_{\min}(A)(n-k)\mathrm{tr}(M^{-1})$, which combined with global uniform boundedness and Fatou's lemma excludes singular collapse ($\liminf \lambda_{\min}(M) = 0$) outside a Lebesgue-null set across the entire range $0 < \tau \le 1/2$ (including arbitrary eigenvalue multiplicities and repairing the instantaneous trace comparison in Appendix C of the preprint at $\tau = 1/2$).
 2. **Global Quartic Lyapunov & Interior Point Convergence (`HebbianQuarticLyapunov`, `HebbianUniformBounds`, `HebbianCertifiedInterior`, `HebbianCompactPointLimit`)**
    - For all $0 < \tau < 1/2$, all $k, n$, and all $A \succ 0$, the exact global quartic polynomial Lyapunov functional
-     $$\mathcal{V}_\tau(W, M) = \frac{1}{2}\operatorname{tr}(M W A W^\top) - \frac{1}{2}\operatorname{tr}(M^2 W W^\top) + \frac{1}{8}\operatorname{tr}(M^4) - \frac{1}{4(1-2\tau)}\|W W^\top - M^2\|_F^2$$
+
+     ```math
+     \mathcal{V}_\tau(W, M) = \frac{1}{2}\mathrm{tr}(M W A W^\top) - \frac{1}{2}\mathrm{tr}(M^2 W W^\top) + \frac{1}{8}\mathrm{tr}(M^4) - \frac{1}{4(1-2\tau)}\|W W^\top - M^2\|_F^2
+     ```
+
      satisfies the exact noncommutative dissipation identity
-     $$\frac{d}{dt}\mathcal{V}_\tau(W, M) = \frac{1}{2}\|M\dot{W}\|_F^2 + \frac{\tau}{2}\operatorname{tr}(\dot{M}M\dot{M}M) + \frac{2}{1-2\tau}\|W W^\top - M^2\|_F^2 \ge 0,$$
+
+     ```math
+     \frac{d}{dt}\mathcal{V}_\tau(W, M) = \frac{1}{2}\|M\dot{W}\|_F^2 + \frac{\tau}{2}\mathrm{tr}(\dot{M}M\dot{M}M) + \frac{2}{1-2\tau}\|W W^\top - M^2\|_F^2 \ge 0,
+     ```
+
      vanishing if and only if $(W, M)$ is an equilibrium.
    - Together with coercive global bounds, same-dimension spectral peeling (covering the full range $0 < \tau \le 1/2$), and finite-energy-level length estimates, every precompact SPD trajectory converges to a single positive-definite equilibrium point.
 3. **Non-Principal Saddle Avoidance (`HebbianSaddleAvoidance`, `HebbianNonprincipalSaddle`, `HebbianUnstableNull`)**
@@ -89,7 +99,7 @@ From a workspace containing both `open-math-agents/` (set up with `tools/oma.sh 
 # Audit modular Lean 4 closures & print axiom dependencies
 bash experiments/check_hebbian_peeling.sh --deps HebbianFullSolution
 
-# Run independent numerical & algebraic verification suite (19 randomized checks)
+# Run independent numerical & algebraic verification suite (22 randomized checks)
 bash experiments/check_claude.sh --numeric
 ```
 
