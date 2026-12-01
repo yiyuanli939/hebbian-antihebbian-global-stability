@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "Almost-everywhere convergence to a principal frame in Hebbian/anti-Hebbian subspace learning"
+message: "If you cite this preprint or its Lean 4 formalization, please use the metadata below."
+type: software
+authors:
+  - family-names: Li
+    given-names: Yiyuan
+date-released: "2026-12-01"
+version: "1.0.0"
+license: CC-BY-4.0
+repository-code: "https://github.com/yiyuanli939/hebbian-antihebbian-global-stability"
+keywords:
+  - principal subspace learning
+  - Hebbian/anti-Hebbian network
+  - matrix differential equations
+  - global stability
+  - almost-everywhere convergence
+  - Lean 4
+  - formal verification
+preferred-citation:
+  type: unpublished
+  title: "Almost-everywhere convergence to a principal frame in Hebbian/anti-Hebbian subspace learning"
+  authors:
+    - family-names: Li
+      given-names: Yiyuan
+  year: 2026
+  month: 12
+  url: "https://github.com/yiyuanli939/hebbian-antihebbian-global-stability"
+  notes: "Preprint with machine-verified Lean 4.33.1 proof (lefttosolve2/open-math-agents#173689)."

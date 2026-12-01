@@ -1,0 +1,41 @@
+{
+  "title": "Almost-everywhere convergence to a principal frame in Hebbian/anti-Hebbian subspace learning",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-01",
+  "creators": [
+    {
+      "name": "Li, Yiyuan"
+    }
+  ],
+  "description": "<p>We prove that the continuous-time Hebbian/anti-Hebbian network learns the principal <em>k</em>-dimensional subspace of a positive definite covariance matrix for every fixed timescale ratio 0 &lt; &tau; &le; 1/2. An eigengap at <em>k</em> suffices. For Lebesgue-almost every initial pair of weights and positive definite feedback, the two matrices converge to a single equilibrium, whose filters form an orthonormal basis of that subspace. The main estimate concerns the map from initial to final weights with initial feedback held fixed: approach to the singular boundary forces its Jacobian to diverge, while injectivity and uniform weight bounds control image volumes, restricting degeneration to a null set. In the interior a quartic energy yields finite trajectory length, and a local instability argument shows that the union of basins of nonprincipal equilibria has measure zero.</p><p>This archive contains the seven-page manuscript (<code>paper/Li_Hebbian_Convergence.pdf</code> and <code>paper/Li_Hebbian_Convergence.tex</code>), the machine-verified single-file Lean 4.33.1 proof (<code>proof/aist-hebbian-antihebbian-global-stability.lean</code>, SHA-256 <code>8b123fa610e8db729c72251486751ff1450af5844f3ccf255a9af81157cea50d</code>, standard axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> only; verified by GitHub Actions <code>check-proof</code> on <code>lefttosolve2/open-math-agents#173689</code>), modular Lean developments, independent numerical audits, and verification receipts.</p>",
+  "keywords": [
+    "Principal subspace learning",
+    "Hebbian/anti-Hebbian network",
+    "Matrix differential equations",
+    "Global stability",
+    "Almost-everywhere convergence",
+    "Lean 4",
+    "Formal verification"
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "related_identifiers": [
+    {
+      "identifier": "10.1162/neco.a.1524",
+      "relation": "cites",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "arXiv:2601.13170",
+      "relation": "cites",
+      "scheme": "arxiv"
+    },
+    {
+      "identifier": "https://github.com/lefttosolve2/open-math-agents/pull/173689",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "MSC 2020: 37N25, 34D05, 15A18. Lean 4.33.1 formal proof verified with standard axioms [propext, Classical.choice, Quot.sound] only."
+}
