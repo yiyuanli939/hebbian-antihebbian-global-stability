@@ -1,0 +1,315 @@
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[letterpaper,textwidth=5.85in,textheight=8.65in,centering]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}\usepackage{lmodern}
+\else
+  \usepackage{unicode-math}
+  \setmathfont{latinmodern-math.otf}
+  \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Latin Modern Roman}}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Almost-everywhere convergence to a principal frame in Hebbian/anti-Hebbian subspace learning},pdfauthor={Yiyuan Li}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\row}{row}
+\DeclareMathOperator{\vol}{vol}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sym}{\mathbb S}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\frob}[1]{\lVert #1\rVert_{\!F}}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\title[Convergence to a principal frame]{Almost-everywhere convergence to a principal frame\\ in Hebbian/anti-Hebbian subspace learning}
+\author{Yiyuan Li}
+\date{December 1, 2026}
+\subjclass[2020]{37N25, 34D05, 15A18}
+\keywords{Principal subspace learning, matrix differential equations, almost-everywhere convergence, Hebbian learning}
+\begin{document}
+\begin{abstract}
+We prove that the continuous-time Hebbian/anti-Hebbian network learns the principal \(k\)-dimensional subspace of a positive definite covariance matrix for every fixed timescale ratio \(0<\tau\leq 1/2\). An eigengap at \(k\) suffices. For Lebesgue-almost every initial pair of weights and positive definite feedback, the two matrices converge to a single equilibrium, whose filters form an orthonormal basis of that subspace. The main estimate concerns the map from initial to final weights with initial feedback held fixed. A lower bound for its Jacobian involves the time integral of the trace of the inverse feedback. Approach to the singular boundary forces this Jacobian to diverge. Injectivity and boundedness of the weights give a uniform volume bound on the images of compact sets, so this can occur only on a null set of initial conditions. In the interior a quartic energy gives finite trajectory length, and a local instability argument shows that the union of the basins of nonprincipal equilibria has measure zero.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+Let \(A\) be a real symmetric positive definite matrix of order \(n\). The network couples a matrix of feedforward weights \(W\in\R^{k\times n}\) to a symmetric positive definite feedback matrix \(M\in\Sym^k_{++}\) through the equations
+\begin{equation}\label{ode}
+ F=M^{-1}W,\qquad \dot W=2(FA-W),\qquad
+ \tau\dot M=FAF\trans-M .
+\end{equation}
+Here \(1\le k<n\), \(\tau>0\), and the rows of \(F\) are the filters applied to the input. Pehlevan, Hu and Chklovskii derived the underlying learning rule from a similarity-matching objective \cite{phc}. The expected output is a principal subspace of \(A\). Even when that subspace is uniquely determined, a frame in it can be rotated. Equation \eqref{ode} is equivariant under \((W,M)\mapsto(RW,RMR\trans)\) for \(R\in O(k)\).
+
+Write the eigenvalues in decreasing order, counting multiplicities. If \(\lambda_k>\lambda_{k+1}\), let \(E_k\) be the sum of the eigenspaces associated with \(\lambda_1,\ldots,\lambda_k\). Lebesgue measure on \(\calD=\R^{k\times n}\times\Sym_{++}^k\) uses the entries of \(W\) and the independent upper-triangular entries of \(M\).
+\begin{theorem}\label{main}
+Fix \(A\succ0\), \(1\le k<n\), \(\lambda_k>\lambda_{k+1}\), and \(0<\tau\le1/2\). There exists a Lebesgue-null set \(Z\subset\calD\) such that, for each \((W_0,M_0)\in\calD\setminus Z\), the solution of \eqref{ode} exists for all \(t\ge0\) and converges to one equilibrium \((W_*,M_*)\in\calD\). Its filter satisfies
+\[
+ F_*F_*\trans=I_k,\qquad \row F_*=E_k,\qquad F_*=M_*^{-1}W_*.
+\]
+\end{theorem}
+The limiting frame can depend on the initial condition. Repeated eigenvalues within \(E_k\) and within its orthogonal complement are allowed. An exception is necessary even for simple spectrum. If \(W_0=0\), then \(W(t)=0\) and \(M(t)=e^{-t/\tau}M_0\).
+
+Lipshutz and Lipshutz \cite[Theorem~1]{ll} proved almost-everywhere convergence to the set of principal equilibria at \(\tau=1/2\). They asked whether global convergence persists throughout \(0<\tau\leq 1/2\) and proposed a two-phase description in terms of an invariant manifold \cite[\S7]{ll}. Centorrino, Bullo and Russo \cite{cbr} analyzed a related multiple-timescale limit. The theorem below proves the global convergence assertion for each fixed ratio in the range. The existence of the proposed intermediate invariant manifold is a separate question.
+
+Two obstacles arise in proving that a bounded orbit selects a principal frame. The feedback might approach a singular matrix, where the vector field contains \(M^{-1}\), or the orbit might approach equilibria supported on other eigenspaces. The first possibility is the more delicate. We vary the initial weights while fixing the initial feedback. The resulting projected flow is injective, and its volume expansion detects every direction in which the feedback degenerates. After this excludes the boundary, a polynomial energy gives convergence to a point. One can then exclude nonprincipal limits using only a local calculation at an individual equilibrium.
+
+\section{A priori bounds and the singular boundary}\label{bounds}
+All matrix norms without an explicit choice in finite-dimensional estimates are Frobenius norms, except that \(\|\cdot\|_{\mathrm{op}}\) denotes the operator norm. We write \(\ell=\lambda_n(A)\), \(h=\lambda_1(A)\), and use the Loewner order on symmetric matrices. Put
+\[
+ T=WW\trans,\qquad S=WAW\trans,\qquad J=FAF\trans,\qquad C=T-2\tau M^2.
+\]
+The identity \(S=MJM\), together with \(W=MF\), gives
+\begin{equation}\label{defect}
+ \dot T=2(JM+MJ)-4T,\qquad
+ \dot C+4C=4(1-2\tau)M^2 .
+\end{equation}
+In particular, at \(\tau=1/2\) the defect \(C\) decays exactly as \(e^{-4t}C(0)\). Below the endpoint the forcing in \eqref{defect} has a sign.
+
+\begin{lemma}\label{bounded}
+Every initial point in \(\calD\) has a unique global forward orbit. The matrices \(W(t)\) and \(M(t)\) are bounded for \(t\ge0\), uniformly over initial points in each compact subset of \(\calD\).
+\end{lemma}
+\begin{proof}
+The field is smooth on \(\calD\). Along a local solution, \(\tau\dot M+M=J\succeq0\), whence \(M(t)\succeq e^{-t/\tau}M_0\). To bound the matrices above, consider
+\[
+ \mathcal B=\tr C+\frac{2\tau}{3h}\tr M^3.
+\]
+Since \(\tr(M^2J)=\tr S\le h\tr T\), differentiation gives
+\[
+ \dot{\mathcal B}\le-2\tr T+4\tr M^2-\frac{2}{h}\tr M^3.
+\]
+Consequently \(\dot{\mathcal B}+\mathcal B\) is bounded above by a constant depending only on \(k,h,\tau\). Indeed, the coefficient of \(\tr T\) is \(-1\), and the cubic polynomial in each positive eigenvalue of \(M\) has negative leading coefficient. Hence \(\mathcal B(t)\le\max\{\mathcal B(0),C_1\}\) for a constant \(C_1\). Its sublevels bound \(W\) and \(M\), since \(\tr T=\frob W^2\) and the scalar polynomial \(-2\tau m^2+2\tau m^3/(3h)\) is bounded below and tends to \(+\infty\). These estimates hold uniformly on compact sets of initial data. On each finite time interval the lower bound on \(M\) also keeps the orbit inside the domain of the vector field. The continuation theorem now gives global existence.
+\end{proof}
+
+Call an orbit \emph{persistent} if \(M(t)\succeq bI\) for some \(b>0\) and all sufficiently large \(t\). The next lemma turns any failure of persistence into decay at a definite rate over an entire tail.
+\begin{lemma}\label{escape}
+If an orbit is not persistent, then for some \(c>0\)
+\[
+ \lambda_{\min} M(t)\le c e^{-2t}\qquad\text{for all sufficiently large }t .
+\]
+\end{lemma}
+\begin{proof}
+Choose \(K>0\) with \(C(0)\succeq-KI\). Equation \eqref{defect} gives \(C(t)\succeq-Ke^{-4t}I\). Congruence by \(M^{-1}\) yields
+\[
+ FF\trans\succeq 2\tau I-Ke^{-4t}M^{-2}.
+\]
+Set \(b(t)=(K/\tau)^{1/2}e^{-2t}\) and \(u(t)=\lambda_{\min} M(t)\). Whenever \(u(t)\ge b(t)\), we have \(FF\trans\succeq\tau I\), so \(J\succeq\tau\ell I\). Choose \(s_0\) with \(b(s_0)<\tau\ell\). If \(u(s)>b(s)\) at some \(s\ge s_0\), then, up to the first subsequent contact with the barrier, the feedback equation gives
+\[
+ u(t)\ge e^{-(t-s)/\tau}u(s)+(1-e^{-(t-s)/\tau})\tau\ell.
+\]
+This lower bound exceeds \(b(s)\), which is at least \(b(t)\). A first contact is impossible. The same estimate then proves persistence. Thus a nonpersistent orbit stays below \(b(t)\) for every \(t\ge s_0\).
+\end{proof}
+
+\section{Volume expansion at fixed initial feedback}\label{volume}
+Let \(V=\R^{k\times n}\), \(d=kn\), and \(W(t;W_0,M_0)\) denote the weight component of the flow. The differential
+\[
+ X(t)=D_{W_0}W(t;W_0,M_0)\colon V\longrightarrow V
+\]
+measures the effect of varying the initial weights alone. The final feedback can vary in this comparison.
+\begin{proposition}\label{jac}
+For each fixed \(M_0\succ0\) and \(t\ge0\), the map \(W_0\mapsto W(t;W_0,M_0)\) is injective. At every initial point,
+\begin{equation}\label{det}
+ |\det X(t)|\ \ge\
+ \exp\!\left(-2dt+2\ell(n-k)\int_0^t\tr M(s)^{-1}\,ds\right).
+\end{equation}
+\end{proposition}
+\begin{proof}
+For two solutions use \(\Delta\) for their difference and a bar for their arithmetic mean. Two polarizations give
+\[
+ \Delta W=\bar M\,\Delta F+\Delta M\,\bar F,\qquad
+ \Delta J=\Delta F\,A\bar F\trans+\bar F A\,\Delta F\trans .
+\]
+Write \(E=\frob{\Delta W}^2-\tau\frob{\Delta M}^2\). Differentiating \(E\) and using the two identities gives
+\begin{equation}\label{sec}
+ E'+4E=4\tr(\bar M\,\Delta F A\,\Delta F\trans)
+              +2(1-2\tau)\frob{\Delta M}^2 .
+\end{equation}
+Indeed, the weight equation contributes the mixed term
+\(4\ip{\Delta M\,\bar F}{\Delta F A}_F\); the feedback equation contributes its negative. Both terms remaining in \eqref{sec} are nonnegative. For common initial feedback it follows that
+\(\frob{\Delta W(t)}^2\ge e^{-4t}\frob{\Delta W(0)}^2\), proving injectivity.
+
+For the differential estimate, give \(V\) and \(\Sym^k\) their Frobenius inner products, and let \(Y=D_{W_0}M(t;W_0,M_0)\). Thus \(X(0)=I_V\) and \(Y(0)=0\). With adjoints taken in these inner products, put \(G=X^*X-\tau Y^*Y\). For \(v\in V\), the corresponding filter variation is \(D_v=M^{-1}(Xv-(Yv)F)\). The infinitesimal form of \eqref{sec} is
+\begin{equation}\label{var}
+ \ip{v}{(G'+4G)v}=
+ 4\tr(MD_v A D_v\trans)+2(1-2\tau)\frob{Yv}^2 .
+\end{equation}
+This also follows directly by substituting the variational equations. It gives
+\(X^*X\succeq G\succeq e^{-4t}I_V\). In particular \(X\) is invertible, and
+\begin{equation}\label{inverse}
+ XG^{-1}X^*\succeq I_V .
+\end{equation}
+
+At a fixed time take the orthogonal projection \(\Pi\) onto \(\ker F\). Then \(A\succeq\ell\Pi\), and \(F\Pi=0\) removes the feedback variation:
+\[
+ \tr(MD_v A D_v\trans)
+ \ge\ell\frob{M^{1/2}D_v\Pi}^2
+ =\ell\frob{M^{-1/2}(Xv)\Pi}^2.
+\]
+Define \(B\colon V\to V\) by \(BH=M^{-1/2}H\Pi\). Equation \eqref{var} gives \(G'+4G\succeq4\ell X^*B^*BX\). The trace against \(G^{-1}\) preserves this inequality. Jacobi's formula and \eqref{inverse} give
+\begin{align}
+ (\log\det G)'+4d
+ &\ge 4\ell\tr(BXG^{-1}X^*B^*)\notag\\
+ &\ge 4\ell\|B\|_{\mathrm{HS}}^2
+ =4\ell\rank(\Pi)\tr M^{-1}
+ \ge 4\ell(n-k)\tr M^{-1}.\label{gain}
+\end{align}
+For the Hilbert--Schmidt identity, sum \(\|B(e_i e_j\trans)\|_F^2
+=\|M^{-1/2}e_i\|^2\|\Pi e_j\|^2\) over the rectangular matrix units. The estimate uses only the value of the projection at the given time. Integrating \eqref{gain}, using \(G(0)=I_V\) and \(\det G\le\det(X^*X)=|\det X|^2\), proves \eqref{det}.
+\end{proof}
+
+\begin{corollary}\label{persist}
+For almost every initial pair in \(\calD\), the orbit is persistent.
+\end{corollary}
+\begin{proof}
+Keep the initial feedback as the second output of the map
+\[
+ \Psi_t(W_0,M_0)=(W(t;W_0,M_0),M_0).
+\]
+This smooth map is injective by Proposition~\ref{jac}. Its differential is block upper triangular, with diagonal blocks \(X(t)\) and the identity on the independent feedback coordinates. For each compact \(K\subset\calD\), Lemma~\ref{bounded} puts all \(\Psi_t(K)\) inside a fixed bounded set. Hence change of variables gives
+\[
+ \int_K|\det X(t)|\,dW_0\,dM_0=\vol(\Psi_t(K))\le C_K
+ \qquad(t\ge0).
+\]
+On a nonpersistent orbit, Lemma~\ref{escape} gives \(\tr M(t)^{-1}\ge c^{-1}e^{2t}\) eventually. Since \(n-k>0\), the right side of \eqref{det} tends to infinity along that orbit. Fatou's lemma at integer times implies that the measurable set where \(\liminf_{m\to\infty}|\det X(m)|=\infty\) has measure zero on \(K\). A countable compact exhaustion of \(\calD\) proves the claim.
+\end{proof}
+
+\section{Finite length in the interior}\label{interior}
+Persistence and Lemma~\ref{bounded} put a tail of the orbit in a compact subset of \(\calD\). A Lyapunov function on such a tail must also control motion along the family of frames. We use the following polynomial, defined on the ambient vector space for every real \(a\):
+\begin{equation}\label{quartic}
+ H_a(W,M)=\tfrac12\tr(MS)-\tfrac12\tr(M^2T)
+                   +\tfrac18\tr M^4-a\frob{T-M^2}^2 .
+\end{equation}
+For \(\tau<1/2\) one value of \(a\) works throughout \(\calD\). At the endpoint it is enough to choose \(a\) after fixing the compact tail of the orbit.
+
+\begin{proposition}\label{length}
+Every persistent solution of \eqref{ode} has finite length on \([0,\infty)\) and converges to a single equilibrium in \(\calD\).
+\end{proposition}
+\begin{proof}
+Write \(P=\dot W\), \(Q=\dot M\), \(D=T-M^2\), and \(L=QM+MQ\). The equations imply
+\begin{equation}\label{velocity}
+ MP=2(WA-MW),\quad S=M^3+\tau MQM,\quad
+ 4D=2\tau L-(PW\trans+WP\trans).
+\end{equation}
+The last identity follows by replacing \(J\) by \(M+\tau Q\) in the equation for \(\dot T\) in \eqref{defect}. In particular
+\(\dot D=-4D-(1-2\tau)L\). Differentiation of \eqref{quartic} in the rectangular and symmetric coordinates, respectively, gives
+\begin{align}
+ \nabla_W H_a&=\tfrac12 M^2P-4aDW,\notag\\
+ \nabla_M H_a&=\tfrac{\tau}{2}MQM+
+                  (2a-\tfrac12)(MD+DM).\label{grad}
+\end{align}
+For example, differentiating the two terms involving \(T\) uses
+\(\delta T=(\delta W)W\trans+W(\delta W)\trans\). Differentiating \(M^2\) gives \(M\delta M+(\delta M)M\); both matrix products in \eqref{grad} are needed.
+
+Let \(bI\preceq M\preceq BI\) on the compact tail, with \(b>0\), and put \(x=(W,M)\). By \eqref{velocity}, \(\|D\|\le C\|\dot x\|\) there, so \eqref{grad} gives \(\|\nabla H_a\|\le C_a\|\dot x\|\). Differentiating \(H_0\) using \eqref{grad}, and then differentiating the term \(-a\|D\|^2\) using \(\dot D\), yields
+\begin{align}
+ \dot H_a={}&\tfrac12\frob{MP}^2+
+   \tfrac{\tau}{2}\frob{M^{1/2}QM^{1/2}}^2
+   +8a\frob D^2 \notag\\
+ &+\bigl[2a(1-2\tau)-\tfrac12\bigr]\ip{L}{D}_F .\label{diss}
+\end{align}
+For \(0<\tau<1/2\) the choice \(a=1/[4(1-2\tau)]\) cancels the mixed term. For \(\tau=1/2\) use
+\[
+ \tfrac12|\ip{L}{D}_F|\le B\frob Q\frob D
+ \le \tfrac{\tau b^2}{4}\frob Q^2+\frac{B^2}{\tau b^2}\frob D^2
+\]
+and choose \(8a>B^2/(\tau b^2)\). Since \(\frob{MP}\ge b\frob P\) and
+\(\frob{M^{1/2}QM^{1/2}}\ge b\frob Q\), for either choice there are positive constants \(c,C\) such that throughout the tail
+\begin{equation}\label{angles}
+ \dot H_a\ge c\|\dot x\|^2,\qquad
+ \|\nabla H_a(x)\|\le C\|\dot x\|.
+\end{equation}
+
+Along the orbit, the increasing, bounded function \(H_a(x(t))\) has a limit \(h_*\). Each point of the compact \(\omega\)-limit set has energy \(h_*\). At such a point \(p\), the \L{}ojasiewicz gradient inequality \cite[Lemma~4]{ak} gives a neighborhood, an exponent \(0<\theta_p<1\) and a constant \(K_p\) on which
+\(
+ |H_a(x)-h_*|^{\theta_p}\le K_p\|\nabla H_a(x)\|.
+\)
+Cover the limit set by finitely many of these neighborhoods and use the largest exponent and constant. Eventually \(x(t)\) lies in their union and \(e(t)=h_*-H_a(x(t))\le1\), so \(e(t)^\theta\le K\|\nabla H_a(x(t))\|\). If \(e=0\) at a finite time in this tail, \eqref{angles} forces the subsequent orbit to be constant. Otherwise
+\[
+ -\frac{d}{dt}e^{1-\theta}
+ =(1-\theta)e^{-\theta}\dot H_a
+ \ge \frac{(1-\theta)c}{KC}\|\dot x\|.
+\]
+Integration gives finite tail length. The orbit is Cauchy and its limit belongs to \(\calD\) since \(M\succeq bI\). A nonzero field at the limit would bound the speed away from zero on the tail, contradicting finite length. The finite initial time interval contributes finite length by smoothness.
+\end{proof}
+
+\section{Selection of the principal equilibrium}\label{selection}
+At any interior equilibrium,
+\begin{equation}\label{equil}
+ FA=MF,\qquad FAF\trans=M.
+\end{equation}
+It follows that \(MFF\trans=M\), so \(FF\trans=I_k\). Also \(U=\row F\) is \(A\)-invariant. Conversely, if the rows of \(F\) form an orthonormal basis for an \(A\)-invariant \(k\)-plane, setting \(M=FAF\trans\) and \(W=MF\) gives an equilibrium. In the frame \(F\), \(M\) represents the restriction \(A|_U\). These observations identify the possible limits but do not determine which of them attract a positive-measure set.
+
+\begin{lemma}\label{mode}
+At every interior equilibrium with \(\row F\ne E_k\), the linearized field has a strictly positive real eigenvalue.
+\end{lemma}
+\begin{proof}
+Since \(A\) is symmetric, the orthogonal projection onto the invariant plane \(U\) commutes with \(A\) and its spectral projections. The two \(k\)-planes \(U\) and \(E_k\) are different. Thus \(U^\perp\cap E_k\) and \(U\cap E_k^\perp\) are nonzero and invariant. Choose a unit eigenvector \(z\in U^\perp\cap E_k\) with eigenvalue \(\gamma\), and an eigenvalue \(\mu\) of \(A|_{U\cap E_k^\perp}\). We have \(\gamma\ge\lambda_k>\lambda_{k+1}\ge\mu\). Take a unit eigenvector \(v\) of \(M\) of eigenvalue \(\mu\). The variation
+\[
+ \delta W=vz\trans,\qquad \delta M=0,\qquad
+ \delta F=\mu^{-1}vz\trans
+\]
+gives \(\delta J=0\) because \(Fz=0\) and \(Az=\gamma z\). The linearized weight equation gives
+\(\delta\dot W=2(\gamma/\mu-1)\delta W\). This is the required eigenmode in the actual state space with symmetric feedback.
+\end{proof}
+
+For completeness we give a local measure argument that requires no regularity of the set of equilibria. This matters when the spectrum of \(A\) has multiplicities.
+\begin{lemma}\label{trap}
+Let \(f\) be a \(C^1\) vector field on an open subset of a finite-dimensional real Euclidean space. Suppose \(f(p)=0\) and \(Df(p)\) has a positive real eigenvalue. There is a closed ball about \(p\) in which the set of points whose forward orbits remain in the ball for all time has Lebesgue measure zero.
+\end{lemma}
+\begin{proof}
+Write \(L=Df(p)\), \(Lu=\gamma u\) with \(u\ne0\) and \(\gamma>0\), and let \(g\) denote the Euclidean inner product. On the finite-dimensional space of symmetric bilinear forms define \((\mathcal T H)(v,w)=H(Lv,w)+H(v,Lw)\). Choose \(0<\alpha<2\gamma\) outside the finite spectrum of \(\mathcal T\), and solve
+\((\mathcal T-\alpha I)H=g\).
+For \(q(v)=H(v,v)\) this gives
+\[
+ 2H(v,Lv)=\alpha q(v)+\|v\|^2,\qquad
+ (2\gamma-\alpha)q(u)=\|u\|^2.
+\]
+Take a closed ball about \(p\) so small that \(2\|H\|\sup\|Df-L\|\le 1/2\) there. The difference \(v(t)\) of two orbits in the ball satisfies \(\|\dot v-Lv\|\le\sup\|Df-L\|\|v\|\), by convexity. Consequently
+\[
+ (q(v))'\ge\alpha q(v)+\tfrac12\|v\|^2 .
+\]
+If \(q(v(0))>0\), its value grows at least exponentially for as long as both orbits remain in the ball. Thus \(q(x-y)\le0\) for all pairs in the trapped set and, by continuity, in its closure. Since \(q(u)>0\), every affine line parallel to \(u\) meets that closed set in at most one point. Fubini's theorem gives measure zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Outside the null set of Corollary~\ref{persist}, Proposition~\ref{length} supplies a single equilibrium limit. For each nonprincipal equilibrium choose a ball as in Lemmas~\ref{mode} and \ref{trap}. The concentric balls of half the radii cover all nonprincipal equilibria; second countability gives a countable subcover. An orbit converging to a point of this subcover remains in the corresponding larger ball from some integer time \(m\) onward. Its state at time \(m\) therefore belongs to the null trapped set there.
+
+The time-\(m\) map of the smooth flow is a diffeomorphism onto its open image, by uniqueness and local backward existence. Its inverse preserves null sets, as it is locally Lipschitz on a countable cover. Taking the union of these inverse images over the chosen balls and all integers \(m\ge0\) adds a single null set. Every remaining limit has \(U=E_k\), and \eqref{equil} supplies orthonormality.
+\end{proof}
+
+\section*{Formal verification}
+A supplementary Lean~4 file proves the Left to Solve formulation of Theorem~\ref{main}. The formal statement quantifies over all forward solutions with positive definite feedback. It specifies the principal space by a cutoff \(c\) such that the sum of the eigenspaces above \(c\) has dimension \(k\). One may take any \(c\) with \(\lambda_{k+1}\le c<\lambda_k\). Global existence and uniqueness are also proved directly in Lemma~\ref{bounded} above.
+
+The conditional Jacobian argument in Section~\ref{volume} is part of the formal proof. For point convergence, the Lean development obtains a quantitative energy-gap estimate by approximating an almost stationary state by an exact equilibrium. Section~\ref{interior} instead uses the classical analytic gradient inequality. The companion repository \cite{repo} supplies the proof, checker revision and verification receipt. The project checker accepted \texttt{OMA.solution} with Lean~4.33.1 and reported only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} as axioms.
+
+\section*{Acknowledgments and use of AI}
+Yiyuan Li coordinated the investigation and the development of the formal proof. Claude Fable~5.2 checked the energy identities, analyzed convergence near equilibrium families, and helped assemble the Lean proof from its component lemmas. ChatGPT Astra~6.2 developed the conditional-volume argument, worked on the interior convergence and saddle-avoidance proofs and their formalization, and drafted this manuscript. Gemini Neon contributed bounds and cone-entry estimates for the feedback, explored candidate Lyapunov functions, and contributed the subcritical quartic dissipation identity and its Lean verification. The project also drew on the coupling identity and coercive bound recorded by \texttt{@mattk7} and the formalized defect identity contributed by \texttt{@pix3l-p33p3r} to the Left to Solve project.
+
+\begin{thebibliography}{9}
+\bibitem{ak}
+P.-A. Absil and K. Kurdyka, On the stable equilibrium points of gradient systems,
+\emph{Systems Control Lett.} \textbf{55} (2006), 573--577.
+\doi{10.1016/j.sysconle.2006.01.002}.
+\bibitem{cbr}
+V. Centorrino, F. Bullo and G. Russo, Similarity matching networks: Hebbian learning and convergence over multiple time scales, preprint (2025).
+\href{https://arxiv.org/abs/2506.06134}{arXiv:2506.06134}.
+\bibitem{ll}
+D. Lipshutz and R. J. Lipshutz, Global stability of a Hebbian/anti-Hebbian network for principal subspace learning,
+\emph{Neural Comput.} \textbf{38} (2026), 1180--1202.
+\doi{10.1162/NECO.a.1524}.
+\bibitem{phc}
+C. Pehlevan, T. Hu and D. B. Chklovskii, A Hebbian/anti-Hebbian neural network for linear subspace learning: a derivation from multidimensional scaling of streaming data,
+\emph{Neural Comput.} \textbf{27} (2015), 1461--1495.
+\doi{10.1162/NECO_a_00745}.
+\bibitem{repo}
+Y. Li, Supplementary Lean proof and verification records for the Hebbian/anti-Hebbian convergence theorem (2026).
+\url{https://github.com/yiyuanli939/hebbian-antihebbian-global-stability}.
+\end{thebibliography}
+\end{document}
