@@ -1,0 +1,670 @@
+\ifdefined\pdfoutput\pdfoutput=1\fi
+\documentclass[11pt,reqno,letterpaper]{amsart}
+\usepackage[letterpaper,textwidth=5.9in,textheight=8.7in,centering]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}\usepackage{lmodern}
+\else
+  \usepackage{unicode-math}
+  \setmathfont{latinmodern-math.otf}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Almost-everywhere convergence to a principal frame in Hebbian/anti-Hebbian subspace learning},
+  pdfauthor={Yiyuan Li}
+}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\row}{row}
+\DeclareMathOperator{\vol}{vol}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Sym}{\mathbb S}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calO}{\mathcal O}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\frob}[1]{\lVert #1\rVert_{\!F}}
+\newcommand{\trans}{^{\mathsf T}}
+\newcommand{\taustar}{\tau^*(A)}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+
+\title[Convergence to a principal frame]{Almost-everywhere convergence to a principal\\ frame in Hebbian/anti-Hebbian subspace learning}
+\author{Yiyuan Li}
+\date{December 1, 2026 (version 3)}
+\subjclass[2020]{37N25, 34D05, 15A18}
+\keywords{Principal subspace learning, matrix differential equations, almost-everywhere convergence, Hebbian learning, Lyapunov function}
+
+\begin{document}
+
+\begin{abstract}
+The Hebbian/anti-Hebbian network of Pehlevan, Hu, and Chklovskii learns the principal subspace of its input with local synaptic updates. Its continuous-time limit is a matrix differential equation for the feedforward weights \(W\) and the lateral weights \(M\), with a parameter \(\tau\) that compares their time scales. Lipshutz and Lipshutz proved that almost every solution converges to the principal subspace when \(\tau=1/2\) and conjectured the same for every \(0<\tau\le 1/2\). We prove this conjecture. For Lebesgue-almost every initial condition the solution converges to a \emph{single} equilibrium whose neural filters form an orthonormal basis of the principal \(k\)-dimensional subspace. Only the gap \(\lambda_k>\lambda_{k+1}\) is assumed; eigenvalues may repeat elsewhere.
+
+The proof does not use invariant manifolds. It has three steps, and each uses the sign of \(1-2\tau\): a volume argument on slices of constant initial \(M\) shows that \(M\) stays uniformly positive definite; a quartic energy and the \L{}ojasiewicz inequality give convergence to one point; and a Fubini argument removes the equilibria that are not principal. The range of \(\tau\) cannot be enlarged: for every \(\tau>1/2\) and \(k\ge2\) there are covariance matrices for which the conclusion fails for almost every initial condition, and we give explicit rotating-wave solutions. The main theorem has been verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{The network and its differential equation}
+Principal subspace analysis asks for the \(k\)-dimensional subspace that carries the most variance of an \(n\)-dimensional input. Pehlevan, Hu, and Chklovskii \cite{phc} derived from a similarity-matching objective a single-layer network that solves this problem online, with learning rules that use only quantities available at each synapse (Figure~\ref{fig:overview}(a)). An input \(x\in\R^n\) reaches \(k\) output neurons through feedforward synapses \(W\in\R^{k\times n}\). The output neurons inhibit one another through lateral synapses \(-M\), where \(M\) is a symmetric positive definite \(k\times k\) matrix, and the output settles at \(y=Fx\) with \(F=M^{-1}W\). The rows of \(F\) are the \emph{neural filters}. The feedforward weights are updated by a Hebbian rule and the lateral weights by an anti-Hebbian rule.
+
+When the learning rates are small and the inputs have covariance \(A\in\Sym_{++}^n\) (real, symmetric, positive definite), the weights follow the matrix differential equation \cite{psc,ll}
+\begin{equation}\label{ode}
+ \dot W = 2(FA - W), \qquad
+ \tau\dot M = FAF\trans - M, \qquad
+ F = M^{-1}W,
+\end{equation}
+on the state space \(\calD=\R^{k\times n}\times\Sym_{++}^k\), where \(1\le k<n\). In \eqref{ode} the matrix \(W\) relaxes on the time scale \(1/2\) and \(M\) on the time scale \(\tau\). So \(\tau\le 1/2\) means that the lateral weights adapt at least as fast as the feedforward ones.
+
+The equation is equivariant under \((W,M)\mapsto(RW,RMR\trans)\) for \(R\in O(k)\). This map replaces \(F\) by \(RF\), that is, it rotates the filters among themselves. Hence \(A\) can determine only the subspace spanned by the filters, not a basis of it, and equilibria come in continuous families.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_overview.pdf}
+\caption{The model and the results. (a)~The network: \(n\) inputs, \(k\) outputs, feedforward weights \(W\), lateral weights \(-M\); the output is \(y=Fx\) with \(F=M^{-1}W\). (b)~Solutions of \eqref{ode} from 20 random initial conditions for each of three values of \(\tau\le 1/2\), with \(n=6\), \(k=3\), and \(A=\mathrm{diag}(4,4,2.5,1,1,0.5)\), a spectrum with repeated eigenvalues inside and outside the principal subspace \(E_k\). Solid: median of the distance \(\frob{P_{\row F(t)}-P_{E_k}}\) between the two orthogonal projections (bands: 10th to 90th percentile). Dashed: median of \(\frob{F(t)F(t)\trans-I_k}\). Both tend to zero, as Theorem~\ref{main} states. The three solid curves almost coincide because the slowest rate, \(2(1-\lambda_{k+1}/\lambda_k)\), does not depend on \(\tau\). (c)~For \(\tau>1/2\) the conclusion can fail. With \(n=3\), \(k=2\), \(A=\mathrm{diag}(10,1,0.5)\) and one initial condition (square), the solution settles at an equilibrium when \(\tau=1/2\) but approaches a periodic orbit when \(\tau=1\). The dotted circle is the explicit rotating wave of Proposition~\ref{wave}.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Main result}
+Write the eigenvalues of \(A\) as \(\lambda_1\ge\dots\ge\lambda_n>0\), counted with multiplicity. If \(\lambda_k>\lambda_{k+1}\), let \(E_k\subset\R^n\) be the \emph{principal subspace}: the sum of the eigenspaces of \(\lambda_1,\dots,\lambda_k\), which has dimension \(k\). Measure subsets of \(\calD\) by Lebesgue measure in the entries of \(W\) and the \(k(k+1)/2\) upper-triangular entries of \(M\). For a matrix \(F\), \(\row F\) denotes the span of its rows.
+
+\begin{theorem}\label{main}
+Fix \(A\in\Sym_{++}^n\), \(1\le k<n\) with \(\lambda_k>\lambda_{k+1}\), and \(0<\tau\le 1/2\). There is a Lebesgue-null set \(Z\subset\calD\) such that, for every \((W_0,M_0)\in\calD\setminus Z\), the solution of \eqref{ode} exists for all \(t\ge 0\) and converges as \(t\to\infty\) to a single equilibrium \((W_*,M_*)\in\calD\). Its filter matrix \(F_*=M_*^{-1}W_*\) satisfies
+\[
+ F_*F_*\trans = I_k, \qquad \row F_* = E_k.
+\]
+\end{theorem}
+
+In words: from almost every starting point the weights stop moving, and when they do, the \(k\) filters are orthonormal and span the principal subspace. Three comments.
+\begin{itemize}
+\item \emph{One limit point.} The solution converges to a point, not just to the set of principal equilibria. Which orthonormal basis of \(E_k\) is reached depends on the initial condition.
+\item \emph{Repeated eigenvalues.} Only \(\lambda_k>\lambda_{k+1}\) is assumed. Eigenvalues may repeat inside \(E_k\) and inside \(E_k^\perp\).
+\item \emph{The exceptional set is needed.} If \(W_0=0\), then \(W(t)=0\) for all \(t\) and \(M(t)=e^{-t/\tau}M_0\to 0\), which leaves \(\calD\) in the limit. Solutions on the stable sets of other equilibria do not converge to \(E_k\) either.
+\end{itemize}
+
+\subsection{Earlier work and what was open}
+Pehlevan, Sengupta, and Chklovskii \cite{psc} introduced \eqref{ode}, showed that its equilibria correspond to eigen-subspaces of \(A\), and studied their linear stability. For \(0<\tau\le 1/2\) an equilibrium is linearly stable exactly when its filters span \(E_k\) \cite[Theorem~2]{ll}, a consequence of \cite[Theorem~1]{psc}. This describes solutions that start near an equilibrium.
+
+Lipshutz and Lipshutz \cite[Theorem~1]{ll} proved the first global result: for \(\tau=1/2\) and \(\lambda_k>\lambda_{k+1}\), almost every solution converges to the \emph{set} of principal equilibria. They conjectured that the same holds for all \(0<\tau\le 1/2\) \cite[\S\S3,~7]{ll}. Centorrino, Bullo, and Russo \cite{cbr} treat the limit \(\tau\to0\), in which the lateral weights are infinitely fast.
+
+Theorem~\ref{main} proves the conjecture, and at \(\tau=1/2\) it improves convergence to a set to convergence to a point. Section~7 of \cite{ll} also proposes a finer picture for \(0<\tau<1/2\), in which solutions first approach a \(\tau\)-dependent invariant manifold \(\calO_\tau\) and then follow a gradient flow on it. We neither use nor prove that picture; whether such manifolds exist remains open.
+
+\subsection{Why \texorpdfstring{\(\tau<1/2\)}{tau < 1/2} is harder}
+The proof in \cite{ll} for \(\tau=1/2\) rests on one identity: along solutions,
+\[
+ \frac{d}{dt}\bigl(WW\trans-M^2\bigr)=-4\bigl(WW\trans-M^2\bigr)\qquad(\tau=\tfrac12).
+\]
+So the set
+\[
+ \calO_{1/2}=\{(W,M)\in\calD: WW\trans=M^2\}=\{(W,M)\in\calD: FF\trans=I_k\},
+\]
+on which the filters are orthonormal, is invariant and attracts exponentially. On \(\calO_{1/2}\) the equation for \(W\) is the gradient flow of a potential, and the analysis proceeds in two phases: approach to \(\calO_{1/2}\), then gradient descent along it.
+
+For \(\tau<1/2\) the same computation gives the identity \eqref{defect} below,
+\[
+ \frac{d}{dt}\bigl(WW\trans-2\tau M^2\bigr)=-4\bigl(WW\trans-2\tau M^2\bigr)+4(1-2\tau)M^2 ,
+\]
+with an extra term that is positive definite. Solutions now cross \(\calO_{1/2}\) (Figure~\ref{fig:phase}), and no formula is known for an invariant manifold that could replace it. What remains is one-sided: the cone
+\[
+ \calC_\tau=\{(W,M)\in\calD: WW\trans\succeq 2\tau M^2\}
+\]
+is forward invariant. Our proof is built on such sign-definite quantities instead of on invariant manifolds.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_phase.pdf}
+\caption{Why \(\tau<1/2\) is different, in the scalar case \(k=n=1\), \(\lambda_1=2\). (Theorem~\ref{main} needs \(k<n\); this case is drawn because its state space is a plane.) Grey: streamlines of \eqref{ode}. Black: five solutions. White dot: the equilibrium \((\lambda_1,\lambda_1)\). Thick line on the left: the set \(W=0\), on which \(M(t)\to0\). (a)~\(\tau=1/2\): the line \(\calO_{1/2}=\{W=M\}\) is invariant; solutions approach it and never cross it. (b)~\(\tau=0.2\): solutions cross \(\calO_{1/2}\). The cone \(\calC_\tau=\{W\ge\sqrt{2\tau}\,M\}\) (shaded) is still forward invariant: solutions enter it and do not leave.}
+\label{fig:phase}
+\end{figure}
+
+\subsection{Outline of the proof}
+A solution can fail to converge to a principal equilibrium in three ways. The proof removes them one at a time (Figure~\ref{fig:arch}).
+
+\smallskip
+\emph{(A) Collapse.} The smallest eigenvalue of \(M(t)\) may tend to zero. Equation \eqref{ode} contains \(M^{-1}\), so the vector field is unbounded there and no limit in \(\calD\) exists. Section~\ref{bounds} shows that \(\lambda_{\min}M(t)\) either stays above a positive constant or decays at least like \(e^{-2t}\) (Lemma~\ref{escape}). Section~\ref{volume} shows that the second case occurs only on a null set. The idea is to fix \(M_0\) and view \(W_0\mapsto W(t)\) as a map of \(\R^{k\times n}\) into itself. This map is injective, and its Jacobian determinant is at least \(\exp\bigl(-2knt+2\lambda_n(n-k)\int_0^t\tr M^{-1}\bigr)\). On a collapsing solution the bound tends to infinity. But all images lie in one bounded set, and an injective map cannot expand a set of positive volume without limit inside a bounded set.
+
+\smallskip
+\emph{(B) No limit.} Even if \(M\) stays positive definite, the solution might drift forever along a family of equilibria. Section~\ref{interior} introduces a quartic polynomial \(H_a\) that does not decrease along solutions and whose rate of increase controls the speed \(\|(\dot W,\dot M)\|\). The \L{}ojasiewicz inequality then shows that the solution has finite length, so it converges to one point.
+
+\smallskip
+\emph{(C) Wrong limit.} The limit might be an equilibrium whose filters span an invariant subspace other than \(E_k\). Section~\ref{selection} exhibits an unstable direction at each such equilibrium and shows by an elementary argument with Fubini's theorem that the solutions converging to them form a null set. No invariant-manifold theory is needed, so repeated eigenvalues, for which these equilibria are not isolated, cause no difficulty.
+
+\smallskip
+The hypothesis \(\tau\le 1/2\) enters each step through the sign of \(1-2\tau\), as Table~\ref{tab:tau} records. Step~(C) alone works for every \(\tau>0\).
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.42\textwidth}p{0.27\textwidth}p{0.24\textwidth}@{}}
+\toprule
+Identity & Role of \(1-2\tau\ge0\) & Used in \\
+\midrule
+\eqref{defect}:\ \ \(\dot C+4C=4(1-2\tau)M^2\) & the forcing is \(\succeq 0\) & cone \(\calC_\tau\), Lemma~\ref{escape} \\
+\eqref{sec}:\ \ \(E'+4E=\dots+2(1-2\tau)\frob{\Delta M}^2\) & the remainder is \(\ge 0\) & Proposition~\ref{jac} \\
+\eqref{diss}:\ \ cross term \([2a(1-2\tau)-\tfrac12]\ip{L}{D}_F\) & vanishes for one \(a\) if \(\tau<\tfrac12\) & Proposition~\ref{length} \\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Where the hypothesis \(0<\tau\le 1/2\) is used.}
+\label{tab:tau}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, x=1cm, y=1cm,
+  every node/.style={align=flush center, inner sep=4pt, rounded corners=3pt, line width=0.6pt},
+  obsbox/.style={draw=red!55!black, fill=red!5, text width=4.2cm, minimum height=1.1cm},
+  toolbox/.style={draw=black!70, fill=black!4, text width=4.2cm, minimum height=2.0cm},
+  resbox/.style={draw=blue!60!black, fill=blue!5, text width=4.2cm, minimum height=1.1cm},
+  thmbox/.style={draw=green!45!black, fill=green!6, line width=0.8pt, text width=13.9cm, minimum height=0.95cm},
+  arr/.style={-{Stealth[length=5pt,width=4pt]}, line width=0.6pt, draw=black!75, rounded corners=0pt}
+]
+  \foreach \x/\n in {-4.85/1, 0/2, 4.85/3} {
+    \coordinate (c\n) at (\x,0);
+  }
+  \node[obsbox] (o1) at (c1) {\textbf{(A) Collapse}\\ \(\lambda_{\min}M(t)\to 0\)};
+  \node[obsbox] (o2) at (c2) {\textbf{(B) No limit}\\ endless drift};
+  \node[obsbox] (o3) at (c3) {\textbf{(C) Wrong limit}\\ \(\row F_*\ne E_k\)};
+  \node[toolbox] (t1) at ($(c1)+(0,-2.2)$) {Sections~\ref{bounds} and \ref{volume}\\[2pt]
+    a floor, or \(\lambda_{\min}M\le ce^{-2t}\);\\ slice map is injective and\\ \(|\det X|\to\infty\) on collapse};
+  \node[toolbox] (t2) at ($(c2)+(0,-2.2)$) {Section~\ref{interior}\\[2pt]
+    quartic energy \(H_a\) with\\ \(\dot H_a\ge c\|\dot x\|^2\);\\ \L{}ojasiewicz inequality};
+  \node[toolbox] (t3) at ($(c3)+(0,-2.2)$) {Section~\ref{selection}\\[2pt]
+    unstable mode \(\delta W=vz\trans\);\\ trapped sets are null\\ (Fubini)};
+  \node[resbox] (r1) at ($(c1)+(0,-4.4)$) {almost every solution\\ is persistent (Cor.~\ref{persist})};
+  \node[resbox] (r2) at ($(c2)+(0,-4.4)$) {a persistent solution has\\ one limit in \(\calD\) (Prop.~\ref{length})};
+  \node[resbox] (r3) at ($(c3)+(0,-4.4)$) {the limit is principal\\ for almost every start};
+  \node[thmbox] (th) at ($(c2)+(0,-6.0)$) {\textbf{Theorem~\ref{main}}: for almost every start the solution converges to one equilibrium,\\ and there \(F_*F_*\trans=I_k\) and \(\row F_*=E_k\)};
+  \foreach \a/\b in {o1/t1,o2/t2,o3/t3,t1/r1,t2/r2,t3/r3} \draw[arr] (\a) -- (\b);
+  \draw[arr] (r1) -- (r2);
+  \draw[arr] (r2) -- (r3);
+  \foreach \a in {r1,r2,r3} \draw[arr] (\a.south) -- (\a.south |- th.north);
+\end{tikzpicture}
+\caption{Structure of the proof. Top row: the three ways a solution can fail to converge to a principal equilibrium. Middle row: the tool that excludes each one. Bottom row: what is obtained. A solution is \emph{persistent} if \(M(t)\succeq bI\) for some \(b>0\) and all large \(t\).}
+\label{fig:arch}
+\end{figure}
+
+\subsection{What happens for \texorpdfstring{\(\tau>1/2\)}{tau > 1/2}}
+Section~\ref{beyond} shows that the range \(0<\tau\le 1/2\) cannot be enlarged without conditions on \(A\). Put
+\begin{equation}\label{taustar}
+ \taustar=\frac12+\min\Bigl\{\frac{\lambda_i\lambda_j}{(\lambda_i-\lambda_j)^2}: 1\le i<j\le k,\ \lambda_i\ne\lambda_j\Bigr\},
+\end{equation}
+with \(\taustar=+\infty\) if \(\lambda_1=\dots=\lambda_k\). The principal equilibria are linearly stable exactly for \(\tau\le\taustar\) (Lemma~\ref{spec}), and for \(\tau>\taustar\) almost no solution converges to a principal equilibrium (Proposition~\ref{nolimit}). For \(k\ge2\), \(\taustar\) is close to \(1/2\) when \(\lambda_1/\lambda_k\) is large, so no \(\tau>1/2\) works for all \(A\). For every \(\tau>1/2\) and \(k\ge 2\) there are explicit periodic solutions, rotating waves in which two neurons lock onto the same eigenvector (Proposition~\ref{wave}). In simulations they attract every sampled solution when \(\tau>\taustar\), and some when \(1/2<\tau\le\taustar\) (Figures~\ref{fig:overview}(c) and \ref{fig:sharp}).
+
+\subsection{Notation and standing assumptions}
+In Sections~\ref{bounds}--\ref{selection} we assume \(A\in\Sym_{++}^n\), \(1\le k<n\) and \(0<\tau\le 1/2\); the gap \(\lambda_k>\lambda_{k+1}\) is used only in Section~\ref{selection}. We write \(\ell=\lambda_n\) and \(h=\lambda_1\) for the smallest and largest eigenvalues of \(A\), and \(\preceq\) for the Loewner order on symmetric matrices. Matrix norms are Frobenius norms \(\frob{X}=(\tr X\trans X)^{1/2}\), with inner product \(\ip{X}{Y}_F=\tr(X\trans Y)\), unless the operator norm \(\|\cdot\|_{\mathrm{op}}\) is indicated. Along a solution \((W,M)\) of \eqref{ode} we use the symmetric \(k\times k\) matrices
+\[
+ T = WW\trans, \qquad S = WAW\trans, \qquad J = FAF\trans, \qquad C = T - 2\tau M^2.
+\]
+Then \(W=MF\), \(S=MJM\) and \(T=MFF\trans M\). At an equilibrium, \(J=M\) and \(T=M^2\).
+
+\section{A priori bounds and the singular boundary}\label{bounds}
+
+All global estimates start from two identities for \(T=WW\trans\) and the defect \(C=T-2\tau M^2\). Differentiating with \eqref{ode} and using \(S=MJM\),
+\begin{equation}\label{defect}
+ \dot T = 2(JM + MJ) - 4T, \qquad
+ \dot C + 4C = 4(1-2\tau)M^2.
+\end{equation}
+The second identity shows what changes at \(\tau=1/2\).
+\begin{itemize}
+\item At \(\tau=1/2\), \(C=T-M^2\) and \(C(t)=e^{-4t}C(0)\). So \(\calO_{1/2}=\{C=0\}\) is invariant.
+\item For \(0<\tau<1/2\) the right-hand side is positive definite. Then \(C(t)\succeq e^{-4t}C(0)\), so the cone \(\calC_\tau=\{C\succeq 0\}\) is forward invariant, while \(\calO_{1/2}\) is not (Figure~\ref{fig:phase}).
+\end{itemize}
+
+For upper bounds, note that \(\frac{d}{dt}\tr C=-4\tr T+4\tr M^2\) damps \(\tr T=\frob{W}^2\) but contains the growing term \(4\tr M^2\). Adding the cubic term \(\frac{2\tau}{3h}\tr M^3\) contributes \(-\frac2h\tr M^3\), which dominates \(4\tr M^2\) for large \(M\), at the cost of at most \(2\tr T\).
+
+\begin{lemma}[Global existence and uniform bounds]\label{bounded}
+Every initial point in \(\calD\) has a unique solution for all \(t\ge0\). The functions \(W(t)\) and \(M(t)\) are bounded on \([0,\infty)\), uniformly for initial points in a compact subset of \(\calD\).
+\end{lemma}
+\begin{proof}
+The vector field \eqref{ode} is smooth on \(\calD\). Along a local solution, \(\tau\dot M+M=J\succeq 0\), which integrates to \(M(t)\succeq e^{-t/\tau}M_0\succ 0\). For the upper bound, let
+\[
+ \mathcal B = \tr C + \frac{2\tau}{3h}\tr M^3.
+\]
+Its cubic term satisfies
+\[
+ \frac{d}{dt}\Bigl(\frac{2\tau}{3h}\tr M^3\Bigr)=\frac{2}{h}\tr\bigl(M^2(J-M)\bigr)=\frac{2}{h}\tr S-\frac{2}{h}\tr M^3 ,
+\]
+and \(\tr S=\tr(WAW\trans)\le h\tr T\). Together with \eqref{defect} this gives
+\[
+ \dot{\mathcal B} \le -2\tr T + 4\tr M^2 - \frac{2}{h}\tr M^3.
+\]
+Adding \(\mathcal B = \tr T - 2\tau\tr M^2 + \frac{2\tau}{3h}\tr M^3\) gives
+\[
+ \dot{\mathcal B} + \mathcal B \le -\tr T + (4-2\tau)\tr M^2 - \frac{2(3-\tau)}{3h}\tr M^3 \le C_1,
+\]
+where \(C_1\) depends only on \(k,h,\tau\), because \((4-2\tau)m^2-\frac{2(3-\tau)}{3h}m^3\) is bounded above for \(m>0\). Hence \(\mathcal B(t)\le\max\{\mathcal B(0),C_1\}\) for all \(t\ge 0\). Since \(\tr T=\frob{W}^2\), and \(-2\tau m^2+\frac{2\tau}{3h}m^3\) is bounded below for \(m>0\) and tends to \(+\infty\) as \(m\to\infty\), a bound on \(\mathcal B\) bounds \(\frob{W}\) and \(\frob{M}\). On each finite time interval the lower bound \(M(t)\succeq e^{-t/\tau}M_0\) keeps the solution in a compact subset of \(\calD\), so it continues for all \(t\ge0\).
+\end{proof}
+
+We call a solution \emph{persistent} if there is \(b>0\) with \(M(t)\succeq bI\) for all sufficiently large \(t\). The next lemma says that a solution that is not persistent collapses at a definite rate. The mechanism is a feedback loop: as soon as \(\lambda_{\min}M\) is above a threshold \(b(t)\) proportional to \(e^{-2t}\), the bound on \(C(t)\) gives \(FF\trans\succeq\tau I\), hence \(\tau\dot M+M=J\succeq\tau\ell I\), and this keeps \(\lambda_{\min}M\) above a positive floor from then on (Figure~\ref{fig:floor}(a)).
+
+\begin{lemma}[Dichotomy at the singular boundary]\label{escape}
+If a solution of \eqref{ode} is not persistent, then there is \(c>0\) such that
+\[
+ \lambda_{\min} M(t) \le c e^{-2t} \qquad \text{for all sufficiently large } t.
+\]
+\end{lemma}
+\begin{proof}
+Choose \(K>0\) with \(C(0)\succeq -KI\). Since \(4(1-2\tau)M^2\succeq 0\), \eqref{defect} gives \(C(t)\succeq -Ke^{-4t}I\) for all \(t\ge 0\). Multiplying on both sides by \(M(t)^{-1}\),
+\[
+ F(t)F(t)\trans = M(t)^{-1}T(t)M(t)^{-1} \succeq 2\tau I - Ke^{-4t}M(t)^{-2}.
+\]
+Let \(b(t)=(K/\tau)^{1/2}e^{-2t}\) and \(u(t)=\lambda_{\min}M(t)\). If \(u(t)\ge b(t)\), then \(M(t)^{-2}\preceq b(t)^{-2}I=(\tau/K)e^{4t}I\), so \(FF\trans\succeq\tau I\) and \(J=FAF\trans\succeq\tau\ell I\).
+
+Pick \(s_0\ge 0\) with \(b(s_0)<\tau\ell\). Suppose \(u(s)>b(s)\) for some \(s\ge s_0\). As long as \(u\ge b\) on \([s,t]\), the inequality \(\tau\dot M+M=J\succeq\tau\ell I\) integrates to
+\[
+ M(t) \succeq e^{-(t-s)/\tau}M(s) + \bigl(1-e^{-(t-s)/\tau}\bigr)\tau\ell I,
+\]
+and so
+\[
+ u(t) \ge e^{-(t-s)/\tau}u(s) + \bigl(1-e^{-(t-s)/\tau}\bigr)\tau\ell > b(s) \ge b(t),
+\]
+because \(u(s)\) and \(\tau\ell\) both exceed \(b(s)\). Thus \(u\) stays above \(b\) on \([s,\infty)\), and the same inequality gives \(\liminf_{t\to\infty}u(t)\ge\tau\ell>0\): the solution is persistent. So for a solution that is not persistent, \(u(t)\le b(t)\) for every \(t\ge s_0\).
+\end{proof}
+
+\begin{remark}\label{conerem}
+If the initial point lies in the cone \(\calC_\tau\), that is \(C(0)\succeq0\), then \(C(t)\succeq 0\) for all \(t\), hence \(FF\trans\succeq 2\tau I\) and \(J\succeq 2\tau\ell I\), and the solution is persistent with \(\liminf\lambda_{\min}M(t)\ge 2\tau\ell\). Collapse can therefore start only outside the cone. In Figure~\ref{fig:phase} the collapsing set \(W=0\) lies outside the shaded cone.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_floor_energy.pdf}
+\caption{Two mechanisms of the proof, for \(k=2\), \(n=3\), \(A=\mathrm{diag}(5,2,1)\), \(\tau=0.25\). (a)~The dichotomy of Lemma~\ref{escape}. The initial condition \(W_0=\bigl(\begin{smallmatrix}4.5&0.1&0.08\\0&\varepsilon&0.7\varepsilon\end{smallmatrix}\bigr)\), \(M_0=\mathrm{diag}(4.2,0.12)\) has a second row of size \(\varepsilon\). For \(\varepsilon=0\) the solution collapses, \(\lambda_{\min}M(t)=0.12\,e^{-4t}\), below the envelope \(ce^{-2t}\) of the lemma (dotted). For \(\varepsilon>0\) the solution follows the collapsing one, for longer when \(\varepsilon\) is smaller, and then \(\lambda_{\min}M(t)\) rises above the floor \(\tau\lambda_n\) and tends to \(\lambda_k\). (b)~The quartic energy \(H_a\) of Section~\ref{interior} along three solutions that pass near an equilibrium that is not principal (\(W_0=\bigl(\begin{smallmatrix}4.8&0.002&0.02\\0.01&\delta&0.18\end{smallmatrix}\bigr)\), \(M_0=\mathrm{diag}(4.8,0.08)\)). \(H_a\) never decreases. It pauses near the value \(\frac18(\lambda_1^4+\lambda_3^4)\) of that equilibrium, for longer when \(\delta\) is smaller, and ends at the principal value \(\frac18(\lambda_1^4+\lambda_2^4)\).}
+\label{fig:floor}
+\end{figure}
+
+\section{Volume expansion at fixed initial feedback}\label{volume}
+
+We show that the solutions that are not persistent form a Lebesgue-null set. Let \(V=\R^{k\times n}\), of dimension \(d=kn\), and write \(W(t;W_0,M_0)\), \(M(t;W_0,M_0)\) for the solution of \eqref{ode} with initial point \((W_0,M_0)\).
+
+\medskip
+\noindent\textbf{Idea.} Following the volume of the full flow does not help, because variations of \(M\) can compensate the expansion in \(W\). Instead we fix the initial feedback \(M_0\) and study the \emph{slice map} \(W_0\mapsto W(t;W_0,M_0)\) and its derivative
+\[
+ X(t) = D_{W_0}W(t;W_0,M_0)\colon V\longrightarrow V.
+\]
+Three facts make the slice tractable.
+\begin{enumerate}
+\item Two solutions with the same \(M_0\) cannot approach each other faster than \(e^{-2t}\). The quantity \(E=\frob{\Delta W}^2-\tau\frob{\Delta M}^2\) formed from their difference satisfies \(E'+4E\ge 0\), and \(E(0)=\frob{\Delta W(0)}^2\) because \(\Delta M(0)=0\). So the slice map is injective. The inequality holds because the cross terms from the two equations cancel exactly and the remainder contains the factor \(1-2\tau\ge 0\).
+\item The same computation for infinitesimal differences gives \(X^*X\succeq G\succeq e^{-4t}I_V\) for \(G=X^*X-\tau Y^*Y\), where \(Y=D_{W_0}M\).
+\item The growth rate of \(\log\det G\) contains \(\tr M^{-1}\). The reason is that a perturbation of the filters in a direction orthogonal to all of them is not felt by \(M\), while the equation for \(W\) amplifies it at a rate proportional to \(M^{-1}\); since \(k<n\), there are at least \(n-k\) such directions. Hence near collapse, where \(M^{-1}\) is large, the slice map expands volume enormously (Figure~\ref{fig:slice}(b)).
+\end{enumerate}
+Lemma~\ref{bounded} keeps all images in a bounded set, so by injectivity the expansion in item~(3) cannot occur on a set of positive measure (Figure~\ref{fig:slice}(a)).
+
+\begin{proposition}[Slice injectivity and Jacobian lower bound]\label{jac}
+For every \(0<\tau\le 1/2\), every \(M_0\in\Sym_{++}^k\) and every \(t\ge 0\), the map \(W_0\mapsto W(t;W_0,M_0)\) is injective on \(V\). Moreover, at every initial point \((W_0,M_0)\in\calD\),
+\begin{equation}\label{det}
+ |\det X(t)| \ge \exp\!\left(-2dt + 2\ell(n-k)\int_0^t \tr M(s)^{-1}\,ds\right).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Take two solutions \((W_1,M_1)\) and \((W_2,M_2)\) of \eqref{ode}. Denote differences by \(\Delta\) and arithmetic means by a bar, for example \(\Delta W=W_1-W_2\) and \(\bar M=\frac12(M_1+M_2)\). Since \(W=MF\) and \(J=FAF\trans\),
+\[
+ \Delta W = \bar M\,\Delta F + \Delta M\,\bar F, \qquad
+ \Delta J = \Delta F\,A\bar F\trans + \bar F A\,\Delta F\trans.
+\]
+Let \(E=\frob{\Delta W}^2-\tau\frob{\Delta M}^2\). Differentiating along \eqref{ode},
+\begin{align*}
+ \frac{d}{dt}\frob{\Delta W}^2
+ &= 4\ip{\Delta W}{\Delta F\,A}_F - 4\frob{\Delta W}^2 \\
+ &= 4\tr(\bar M\,\Delta F\,A\,\Delta F\trans)
+    + 4\ip{\Delta M\,\bar F}{\Delta F\,A}_F - 4\frob{\Delta W}^2,\\
+ -\tau\frac{d}{dt}\frob{\Delta M}^2
+ &= -2\ip{\Delta M}{\Delta J}_F + 2\frob{\Delta M}^2
+  = -4\ip{\Delta M\,\bar F}{\Delta F\,A}_F + 2\frob{\Delta M}^2.
+\end{align*}
+The last step uses the symmetry of \(\Delta M\) and the cyclicity of the trace, which give
+\(\ip{\Delta M}{\Delta F\,A\bar F\trans}_F=\ip{\Delta M\,\bar F}{\Delta F\,A}_F\) and the same value for the other half of \(\Delta J\). Adding the two lines, the mixed inner products cancel and
+\begin{equation}\label{sec}
+ E' + 4E = 4\tr(\bar M\,\Delta F\,A\,\Delta F\trans) + 2(1-2\tau)\frob{\Delta M}^2.
+\end{equation}
+Both terms on the right are nonnegative, because \(\bar M\succ 0\), \(A\succ 0\) and \(\tau\le 1/2\). Hence \(e^{4t}E(t)\ge E(0)\). If the two solutions have the same \(M_0\), then \(\Delta M(0)=0\) and
+\[
+ \frob{\Delta W(t)}^2 \ge E(t) \ge e^{-4t}E(0) = e^{-4t}\frob{\Delta W(0)}^2,
+\]
+which proves injectivity.
+
+For the Jacobian bound, give \(V\) and \(\Sym^k\) (the symmetric \(k\times k\) matrices) their Frobenius inner products, let \(Y(t)=D_{W_0}M(t;W_0,M_0)\colon V\to\Sym^k\), and let \(G=X^*X-\tau Y^*Y\), a symmetric operator on \(V\). Then \(X(0)=I_V\), \(Y(0)=0\) and \(G(0)=I_V\). For \(v\in V\) the induced variation of the filters is \(D_v=M^{-1}(Xv-(Yv)F)\), and the infinitesimal form of \eqref{sec} is
+\begin{equation}\label{var}
+ \ip{v}{(G'+4G)v} = 4\tr(MD_v A D_v\trans) + 2(1-2\tau)\frob{Yv}^2 \ge 0.
+\end{equation}
+(It can also be checked from the variational equations \(\dot Xv=2(D_vA-Xv)\) and \(\tau\dot Yv=D_vAF\trans+FAD_v\trans-Yv\).) Integrating \eqref{var} gives \(X^*X\succeq G\succeq e^{-4t}I_V\). So \(X(t)\) is invertible, \(G^{-1}\succeq (X^*X)^{-1}\), and
+\begin{equation}\label{inverse}
+ XG^{-1}X^* \succeq I_V.
+\end{equation}
+
+At a fixed time \(t\), let \(\Pi\in\Sym^n\) be the orthogonal projection onto \(\ker F(t)\). Since \(A\succeq\ell I_n\succeq\ell\Pi\), and since \(F\Pi=0\) gives \(D_v\Pi=M^{-1}(Xv)\Pi\),
+\[
+ \tr(MD_v A D_v\trans)
+ \ge \ell\frob{M^{1/2}D_v\Pi}^2
+ = \ell\frob{M^{-1/2}(Xv)\Pi}^2.
+\]
+Define \(B\colon V\to V\) by \(BH=M^{-1/2}H\Pi\). Then \eqref{var} gives the operator inequality \(G'+4G\succeq 4\ell X^*B^*BX\). Take the trace against the positive definite operator \(G^{-1}\), use Jacobi's formula \((\log\det G)'=\tr(G^{-1}G')\), and apply \eqref{inverse}:
+\begin{align}
+ (\log\det G)' + 4d
+ &\ge 4\ell\tr(G^{-1}X^*B^*BX)
+  = 4\ell\tr(BXG^{-1}X^*B^*) \notag\\
+ &\ge 4\ell\tr(BB^*)
+  = 4\ell\rank(\Pi)\tr M^{-1}
+  \ge 4\ell(n-k)\tr M^{-1}.\label{gain}
+\end{align}
+The value of \(\tr(BB^*)\) is obtained by summing \(\frob{B(e_ie_j\trans)}^2=\|M^{-1/2}e_i\|^2\|\Pi e_j\|^2\) over the matrix units \(e_ie_j\trans\) of \(V\), and \(\rank(\Pi)=\dim\ker F\ge n-k\). The inequality \eqref{gain} holds at each time separately; \(\Pi\) is never differentiated. Integrating \eqref{gain} from \(0\) to \(t\), with \(G(0)=I_V\) and \(|\det X(t)|^2=\det(X^*X)\ge\det G(t)\), gives \eqref{det}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_slice.pdf}
+\caption{The volume argument of Section~\ref{volume}. (a)~Schematic of Corollary~\ref{persist}. For fixed \(M_0\) the map \(W_0\mapsto W(t)\) is injective and sends a compact set \(K\) into a box whose volume does not depend on \(t\). On the set \(U\) of starting points whose solutions collapse, the Jacobian determinant tends to infinity. If \(U\) had positive volume, the volume of its image would be unbounded, which the box does not allow. (b)~The quantity \(\log|\det X(t)|\) (solid) and the lower bound \eqref{det} (dashed) for the solutions of Figure~\ref{fig:floor}(a), computed from the variational equations. The closer the start is to the collapsing one, the larger the Jacobian becomes: the maximum of \(\log|\det X|\) is \(3.4\), \(9.5\), \(15.8\), \(22.2\) for \(\varepsilon=10^{-2},10^{-4},10^{-6},10^{-8}\).}
+\label{fig:slice}
+\end{figure}
+
+\begin{corollary}[Almost-everywhere persistence]\label{persist}
+For every \(0<\tau\le 1/2\) and Lebesgue-almost every \((W_0,M_0)\in\calD\), the solution of \eqref{ode} is persistent.
+\end{corollary}
+\begin{proof}
+Consider the smooth map \(\Psi_t\colon\calD\to\calD\),
+\[
+ \Psi_t(W_0,M_0) = \bigl(W(t;W_0,M_0),\, M_0\bigr),
+\]
+which keeps the initial feedback in its second component. By Proposition~\ref{jac}, \(\Psi_t\) is injective. Its Jacobian matrix in the coordinates \((W_0,M_0)\) is block upper triangular, with diagonal blocks \(X(t)\) and the identity, so \(|\det D\Psi_t|=|\det X(t)|\).
+
+Fix a compact set \(K\subset\calD\). By Lemma~\ref{bounded}, \(\bigcup_{t\ge 0}\Psi_t(K)\) lies in a bounded subset of \(\R^{k\times n}\times\Sym^k\); let \(C_K<\infty\) be its volume. By the change of variables formula,
+\[
+ \int_K |\det X(t)|\,dW_0\,dM_0 = \vol(\Psi_t(K)) \le C_K \qquad \text{for all } t\ge 0.
+\]
+Along a solution that is not persistent, Lemma~\ref{escape} gives \(\tr M(t)^{-1}\ge\lambda_{\min}(M(t))^{-1}\ge c^{-1}e^{2t}\) for large \(t\). Because \(n-k\ge 1\) and \(\ell>0\), the exponent in \eqref{det} then grows like \(e^{2t}\), so \(|\det X(m)|\to\infty\) along the integers \(m\). By Fatou's lemma,
+\[
+ \int_K \liminf_{m\to\infty}|\det X(m)|\,dW_0\,dM_0
+ \le \liminf_{m\to\infty}\int_K |\det X(m)|\,dW_0\,dM_0 \le C_K < \infty .
+\]
+The integrand on the left is infinite at every point of \(K\) whose solution is not persistent, so these points form a null set. Covering \(\calD\) by countably many compact sets completes the proof.
+\end{proof}
+
+\section{Quartic energy and finite length in the interior}\label{interior}
+
+By Corollary~\ref{persist} and Lemma~\ref{bounded}, almost every solution eventually stays in a compact subset of \(\calD\). To prove convergence to a \emph{point}, and not only to a connected set of equilibria, we need a Lyapunov function whose rate of change controls the whole velocity \((\dot W,\dot M)\), including motion along the \(O(k)\)-orbits of equilibria.
+
+\medskip
+\noindent\textbf{The energy.} For a real parameter \(a\), consider the polynomial of degree four on \(\R^{k\times n}\times\Sym^k\)
+\begin{equation}\label{quartic}
+ H_a(W,M) = \tfrac12\tr(MS) - \tfrac12\tr(M^2T) + \tfrac18\tr M^4 - a\frob{T-M^2}^2 .
+\end{equation}
+At an equilibrium \(T=M^2\) and \(S=M^3\), so \(H_a=\frac18\tr M^4\) is one eighth of the sum of the fourth powers of the eigenvalues of \(A\) on \(\row F\). Among equilibria this value is largest exactly at the principal ones (Figure~\ref{fig:floor}(b)). Along \eqref{ode}, the derivative of \(H_0\) consists of squared norms of the two velocities and one cross term proportional to \(\ip{QM+MQ}{T-M^2}_F\), where \(Q=\dot M\). Subtracting \(a\frob{T-M^2}^2\) adds a square and changes the coefficient of the cross term to \(2a(1-2\tau)-\frac12\); see \eqref{diss}.
+\begin{itemize}
+\item For \(0<\tau<1/2\), the choice \(a=1/[4(1-2\tau)]\) removes the cross term on all of \(\calD\).
+\item For \(\tau=1/2\) the coefficient is \(-\frac12\) for every \(a\). On a compact set on which \(M\succeq bI\), a large \(a\) absorbs the cross term by Young's inequality.
+\end{itemize}
+
+\begin{proposition}[Finite length and convergence to a point]\label{length}
+Every persistent solution of \eqref{ode} with \(0<\tau\le 1/2\) has finite length on \([0,\infty)\) and converges to a single equilibrium \((W_*,M_*)\in\calD\).
+\end{proposition}
+\begin{proof}
+Set \(P=\dot W\), \(Q=\dot M\), \(D=T-M^2\) and \(L=QM+MQ\). Rewriting \eqref{ode} and the first identity in \eqref{defect} with \(J=M+\tau Q\) gives
+\begin{equation}\label{velocity}
+ MP = 2(WA - MW), \qquad
+ S = M^3 + \tau MQM, \qquad
+ 4D = 2\tau L - (PW\trans + WP\trans).
+\end{equation}
+The Frobenius gradients of \eqref{quartic} with respect to \(W\in\R^{k\times n}\) and \(M\in\Sym^k\) are
+\begin{align}
+ \nabla_W H_a &= M(WA-MW) - 4aDW = \tfrac12 M^2 P - 4aDW,\notag\\
+ \nabla_M H_a &= \tfrac12\bigl(S - (TM+MT) + M^3\bigr) + 2a(MD+DM) \notag\\
+              &= \tfrac{\tau}{2}MQM + \bigl(2a-\tfrac12\bigr)(MD+DM),\label{grad}
+\end{align}
+where the last step uses \(S=M^3+\tau MQM\) and \(TM+MT-2M^3=DM+MD\). Take the inner product of \eqref{grad} with \((P,Q)\). By the third identity in \eqref{velocity},
+\[
+ \ip{-4aDW}{P}_F = -2a\ip{D}{PW\trans+WP\trans}_F = 8a\frob{D}^2 - 4a\tau\ip{L}{D}_F,
+\]
+and therefore
+\begin{align}
+ \dot H_a &= \tfrac12\frob{MP}^2 + \tfrac{\tau}{2}\frob{M^{1/2}QM^{1/2}}^2 + 8a\frob{D}^2 \notag\\
+          &\quad + \bigl[2a(1-2\tau)-\tfrac12\bigr]\ip{L}{D}_F.\label{diss}
+\end{align}
+
+Fix a persistent solution \(x(t)=(W(t),M(t))\). By persistence and Lemma~\ref{bounded} there are \(0<b\le B\) and \(t_0\) such that \(bI\preceq M(t)\preceq BI\) and \(\frob{W(t)}\le B\) for \(t\ge t_0\). On this set \eqref{velocity} gives \(\frob{D}\le C_0\|\dot x\|\), and then \eqref{grad} gives \(\|\nabla H_a(x)\|\le C_a\|\dot x\|\) for each fixed \(a\). Also \(\frob{MP}\ge b\frob{P}\) and \(\frob{M^{1/2}QM^{1/2}}\ge b\frob{Q}\).
+\begin{itemize}
+\item If \(0<\tau<1/2\), take \(a=1/[4(1-2\tau)]\); the last term of \eqref{diss} vanishes.
+\item If \(\tau=1/2\), estimate that term by Young's inequality,
+\[
+ \tfrac12|\ip{L}{D}_F|
+ \le \|M\|_{\mathrm{op}}\frob{Q}\frob{D}
+ \le \tfrac{\tau b^2}{4}\frob{Q}^2 + \frac{B^2}{\tau b^2}\frob{D}^2,
+\]
+and choose \(a\) with \(8a > B^2/(\tau b^2)\).
+\end{itemize}
+In both cases there are constants \(c,C>0\) such that for \(t\ge t_0\)
+\begin{equation}\label{angles}
+ \dot H_a(x(t)) \ge c\|\dot x(t)\|^2, \qquad
+ \|\nabla H_a(x(t))\| \le C\|\dot x(t)\|.
+\end{equation}
+
+The function \(H_a(x(t))\) is nondecreasing and bounded on \([t_0,\infty)\), so it has a limit \(h_*\), and \(H_a=h_*\) on the compact \(\omega\)-limit set \(\omega(x)\subset\calD\). Since \(H_a\) is a polynomial, the \L{}ojasiewicz gradient inequality \cite{loj} (see also \cite{ak}) gives, for each \(p\in\omega(x)\), a neighbourhood \(U_p\), an exponent \(\theta_p\in(0,1)\) and a constant \(K_p>0\) with
+\[
+ |H_a(y)-h_*|^{\theta_p} \le K_p\|\nabla H_a(y)\| \qquad \text{for all } y\in U_p.
+\]
+Cover \(\omega(x)\) by finitely many such neighbourhoods and let \(\theta\) and \(K\) be the largest of their exponents and constants. Choose \(t_1\ge t_0\) such that for \(t\ge t_1\) the point \(x(t)\) lies in the union of these neighbourhoods and \(e(t)=h_*-H_a(x(t))\in[0,1]\). Then \(e(t)^\theta\le K\|\nabla H_a(x(t))\|\). If \(e(s)=0\) for some \(s\ge t_1\), then \(H_a\) is constant on \([s,\infty)\) and \eqref{angles} gives \(\dot x=0\) there. Otherwise \(e(t)>0\) for all \(t\ge t_1\), and by \eqref{angles}
+\[
+ -\frac{d}{dt}\bigl(e(t)^{1-\theta}\bigr)
+ = (1-\theta)e(t)^{-\theta}\dot H_a(x(t))
+ \ge \frac{(1-\theta)c}{KC}\|\dot x(t)\|.
+\]
+Integrating from \(t_1\) to \(\infty\) gives \(\int_{t_1}^\infty\|\dot x(t)\|\,dt < \infty\). So \(x(t)\) converges to a limit \((W_*,M_*)\), and \(M_*\succeq bI\) puts the limit in \(\calD\). If the vector field did not vanish there, \(\|\dot x(t)\|\) would be bounded below for large \(t\), contradicting finite length. Hence \((W_*,M_*)\) is an equilibrium.
+\end{proof}
+
+\begin{remark}[Gradient structure for \(0<\tau<1/2\)]\label{riem}
+For \(0<\tau<1/2\) and \(a=1/[4(1-2\tau)]\), the function \(H_a\) is more than a Lyapunov function: \eqref{ode} is the gradient ascent flow of \(H_a\) for a Riemannian metric on \(\calD\). On each tangent space \(\R^{k\times n}\times\Sym^k\) define the linear map \(\mathcal E_{(W,M)}(P,Q)=\frac14[2\tau(QM+MQ)-(PW\trans+WP\trans)]\) and, for tangent vectors \(h_i=(P_i,Q_i)\), the positive definite symmetric form
+\begin{align*}
+ B_{(W,M)}(h_1,h_2)
+ &= \tfrac12\ip{M P_1}{M P_2}_F
+  + \tfrac{\tau}{2}\ip{M^{1/2}Q_1 M^{1/2}}{M^{1/2}Q_2 M^{1/2}}_F \\
+ &\quad + \frac{2}{1-2\tau}\ip{\mathcal E_{(W,M)}(h_1)}{\mathcal E_{(W,M)}(h_2)}_F.
+\end{align*}
+Then \eqref{velocity} and \eqref{grad} give \(DH_a(W,M)[h]=B_{(W,M)}\bigl((\dot W,\dot M),h\bigr)\) for every tangent vector \(h\). In particular \eqref{ode} has no periodic solutions for \(0<\tau<1/2\). For \(\tau>1/2\) the coefficient \(\frac{2}{1-2\tau}\) is negative, the form \(B\) is no longer positive definite, and periodic solutions do exist (Proposition~\ref{wave}).
+\end{remark}
+
+\section{Selection of the principal equilibrium}\label{selection}
+
+At an equilibrium \((W,M)\in\calD\) of \eqref{ode}, the filter matrix \(F=M^{-1}W\) satisfies
+\begin{equation}\label{equil}
+ FA = MF, \qquad FAF\trans = M.
+\end{equation}
+Multiplying the first relation on the right by \(F\trans\) gives \(MFF\trans=FAF\trans=M\), hence \(FF\trans=I_k\). So \(U=\row F\) is a \(k\)-dimensional \(A\)-invariant subspace, and in the orthonormal basis formed by the rows of \(F\) the matrix \(M=FAF\trans\) represents \(A|_U\). Conversely, every orthonormal frame \(F\) of an \(A\)-invariant \(k\)-dimensional subspace gives an equilibrium, with \(M=FAF\trans\) and \(W=MF\).
+
+When \(A\) has repeated eigenvalues these equilibria need not be isolated, even up to the action of \(O(k)\): the invariant subspaces themselves can form continuous families. Instead of a centre-stable manifold theorem we use an explicit unstable mode (Lemma~\ref{mode}) and an elementary measure lemma (Lemma~\ref{trap}) that requires nothing about the set of equilibria.
+
+\begin{lemma}[Unstable mode at equilibria that are not principal]\label{mode}
+Assume \(\lambda_k>\lambda_{k+1}\). At every equilibrium \((W,M)\in\calD\) with \(\row F\ne E_k\), the linearization of \eqref{ode} on \(\R^{k\times n}\times\Sym^k\) has a positive real eigenvalue.
+\end{lemma}
+\begin{proof}
+The orthogonal projection onto \(E_k\) is a polynomial in \(A\), and the orthogonal projection onto the \(A\)-invariant subspace \(U=\row F\) commutes with \(A\); so the two projections commute. As \(U\) and \(E_k\) are different subspaces of the same dimension, both \(U^\perp\cap E_k\) and \(U\cap E_k^\perp\) are nonzero and \(A\)-invariant. Choose a unit eigenvector \(z\in U^\perp\cap E_k\), \(Az=\gamma z\), and an eigenvalue \(\mu\) of \(A|_{U\cap E_k^\perp}\). Then \(\gamma\ge\lambda_k>\lambda_{k+1}\ge\mu>0\). Since \(M\) represents \(A|_U\) in the frame \(F\), \(\mu\) is an eigenvalue of \(M\); choose a unit vector \(v\in\R^k\) with \(Mv=\mu v\).
+
+Consider the perturbation
+\[
+ \delta W = vz\trans, \qquad \delta M = 0, \qquad \delta F = M^{-1}\delta W = \mu^{-1}vz\trans.
+\]
+Because \(z\in U^\perp\) and \(Az=\gamma z\), we have \(Fz=0\) and \(FAz=0\). So \(\delta J = \delta F\,AF\trans + FA\,\delta F\trans=0\), and \(\tau\,\delta\dot M=\delta J-\delta M=0\). The linearized equation for \(W\) gives
+\[
+ \delta\dot W = 2(\delta F\,A - \delta W) = 2\Bigl(\frac{\gamma}{\mu}-1\Bigr)\delta W.
+\]
+Thus \((\delta W,0)\) is an eigenvector of the linearization with eigenvalue \(2(\gamma/\mu-1)>0\).
+\end{proof}
+
+\begin{lemma}[Trapped sets near an unstable equilibrium are null]\label{trap}
+Let \(f\) be a \(C^1\) vector field on an open subset of a finite-dimensional real Euclidean space. Suppose \(f(p)=0\) and \(L=Df(p)\) has a positive real eigenvalue. Then there is a closed ball \(B\) centred at \(p\) such that the set of points of \(B\) whose forward orbits stay in \(B\) for all \(t\ge 0\) has Lebesgue measure zero.
+\end{lemma}
+\begin{proof}
+Let \(Lu=\gamma u\) with \(u\ne 0\), \(\gamma>0\), and let \(g\) be the Euclidean inner product. On the space of symmetric bilinear forms define the linear operator \((\mathcal T H)(v,w)=H(Lv,w)+H(v,Lw)\). Choose \(\alpha\in(0,2\gamma)\) that is not an eigenvalue of \(\mathcal T\), and let \(H\) be the symmetric bilinear form with \((\mathcal T-\alpha I)H=g\). Writing \(q(v)=H(v,v)\),
+\[
+ 2H(v,Lv) = \alpha q(v) + \|v\|^2 \quad \text{for all } v,
+ \qquad\text{and}\qquad
+ (2\gamma-\alpha)q(u) = \|u\|^2 > 0,
+\]
+so \(q(u)>0\).
+
+Choose a closed ball \(B\) about \(p\) so small that \(2\|H\|\sup_{y\in B}\|Df(y)-L\|\le 1/2\). Let \(x(t),y(t)\) be two orbits that stay in \(B\) for all \(t\ge 0\), and put \(v(t)=x(t)-y(t)\). By the mean value inequality on the convex set \(B\), \(\|\dot v-Lv\|\le\sup_{B}\|Df-L\|\,\|v\|\), hence
+\[
+ \frac{d}{dt}q(v(t)) = 2H(v,Lv) + 2H(v,\dot v-Lv)
+ \ge \alpha q(v) + \tfrac12\|v\|^2.
+\]
+If \(q(v(0))>0\), then \(q(v(t))\ge e^{\alpha t}q(v(0))\to\infty\), which is impossible in a bounded set. So \(q(x-y)\le 0\) for all \(x,y\) in the trapped set \(S\subset B\), and by continuity for all \(x,y\in\overline S\). If \(x\) and \(x+tu\) both lie in \(\overline S\), then \(t^2 q(u)\le 0\), so \(t=0\). Every line parallel to \(u\) therefore meets the closed set \(\overline S\) in at most one point, and by Fubini's theorem \(\overline S\) has Lebesgue measure zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By Corollary~\ref{persist} there is a null set \(Z_0\subset\calD\) outside of which every solution is persistent, and by Proposition~\ref{length} every persistent solution converges to an equilibrium \((W_*,M_*)\in\calD\).
+
+For each equilibrium \(p\in\calD\) with \(\row F\ne E_k\), Lemmas~\ref{mode} and \ref{trap} give a closed ball \(B_p\subset\calD\) centred at \(p\) whose trapped set \(S_p\) is null. The open balls of half the radius cover the set of these equilibria, and countably many of them, belonging to balls \(B_{p_1},B_{p_2},\dots\), suffice. A solution that converges to one of these equilibria is inside some \(B_{p_j}\) from some integer time \(m\) on, so its state at time \(m\) lies in \(S_{p_j}\).
+
+Let \(\Phi_m\colon\calD\to\calD\) be the time-\(m\) map of the flow of \eqref{ode}. It is a diffeomorphism onto its open image. Its inverse is locally Lipschitz and therefore maps null sets to null sets. The set
+\[
+ Z = Z_0 \cup \bigcup_{m=0}^\infty \bigcup_{j=1}^\infty \Phi_m^{-1}\bigl(S_{p_j}\cap\Phi_m(\calD)\bigr)
+\]
+is a countable union of null sets. Every solution that starts in \(\calD\setminus Z\) converges to an equilibrium \((W_*,M_*)\in\calD\) with \(\row F_*=E_k\), and \eqref{equil} gives \(F_*F_*\trans=I_k\).
+\end{proof}
+
+\section{Beyond the threshold: \texorpdfstring{\(\tau>1/2\)}{tau > 1/2}}\label{beyond}
+
+In this section \(\tau>0\) is arbitrary. Solutions of \eqref{ode} still exist for all \(t\ge 0\), are unique and stay in \(\calD\) \cite[Theorem~3]{ll}. The equilibria do not depend on \(\tau\), and Lemmas~\ref{mode} and \ref{trap} do not use \(\tau\le 1/2\). What changes is the stability of the principal equilibria. Recall the number \(\taustar\) defined in \eqref{taustar}.
+
+\begin{lemma}[Spectrum at a principal equilibrium]\label{spec}
+Assume \(\lambda_k>\lambda_{k+1}\), let \(\tau>0\), and let \(p=(W_*,M_*)\in\calD\) be an equilibrium with \(\row F_*=E_k\). If \(\tau\le\taustar\), the linearization of \eqref{ode} at \(p\) has no eigenvalue with positive real part. If \(\tau>\taustar\), it has a positive real eigenvalue.
+\end{lemma}
+\begin{proof}
+Choose \(R\in O(k)\) such that \(RM_*R\trans\) is diagonal. The map \((W,M)\mapsto(RW,RMR\trans)\) is a linear isometry that commutes with the flow, so the linearizations at \(p\) and at its image are conjugate, and we may assume \(M_*=\mathrm{diag}(\mu_1,\dots,\mu_k)\). By \eqref{equil} the rows \(f_1,\dots,f_k\) of \(F_*\) are then orthonormal eigenvectors of \(A\) with eigenvalues \(\mu_1,\dots,\mu_k\), which are \(\lambda_1,\dots,\lambda_k\) in some order. Complete them to an orthonormal eigenbasis \(f_1,\dots,f_n\) of \(A\) with eigenvalues \(\nu_1,\dots,\nu_n\); thus \(\nu_b=\mu_b\) for \(b\le k\) and \(\nu_b\le\lambda_{k+1}\) for \(b>k\).
+
+For a perturbation \((\delta W,\delta M)\) let \(w_{ib}\) be the component of row \(i\) of \(\delta W\) along \(f_b\), and \(m_{ij}=m_{ji}\) the entries of \(\delta M\). From \(\delta F=M_*^{-1}(\delta W-\delta M\,F_*)\), the component of row \(i\) of \(\delta F\) along \(f_b\) is \(\phi_{ib}=(w_{ib}-m_{ib})/\mu_i\) for \(b\le k\) and \(\phi_{ib}=w_{ib}/\mu_i\) for \(b>k\). The linearized equations are
+\[
+ \dot w_{ib}=2(\nu_b\phi_{ib}-w_{ib}),\qquad
+ \tau\dot m_{ij}=\mu_j\phi_{ij}+\mu_i\phi_{ji}-m_{ij}\quad(i,j\le k).
+\]
+They split into three kinds of blocks.
+\begin{itemize}
+\item \(b>k\): \(\dot w_{ib}=2(\nu_b/\mu_i-1)w_{ib}\), with \(\nu_b\le\lambda_{k+1}<\lambda_k\le\mu_i\). The eigenvalue is negative.
+\item \(i=j\): \(\dot w_{ii}=-2m_{ii}\), \(\tau\dot m_{ii}=2w_{ii}-3m_{ii}\). The matrix has trace \(-3/\tau\) and determinant \(4/\tau\); both eigenvalues have negative real part.
+\item \(i<j\le k\): with \(\rho=\mu_j/\mu_i\) and \(\sigma=\rho+1/\rho\ge 2\), the variables \((w_{ij},w_{ji},m_{ij})\) evolve by the matrix
+\[
+ \Lambda=\begin{pmatrix} 2(\rho-1) & 0 & -2\rho\\ 0 & 2(\rho^{-1}-1) & -2\rho^{-1}\\ \rho/\tau & \rho^{-1}/\tau & -(\sigma+1)/\tau\end{pmatrix}.
+\]
+A direct computation gives \(\det\Lambda=0\), \(\tr\Lambda=2(\sigma-2)-(\sigma+1)/\tau\), and for the sum of the principal \(2\times2\) minors \(e_2=2\sigma/\tau-4(\sigma-2)\). So the eigenvalues of \(\Lambda\) are \(0\) and the roots of \(x^2-(\tr\Lambda)x+e_2\). The eigenvalue \(0\) comes from the rotation of the pair of filters \(f_i,f_j\).
+\end{itemize}
+If \(\mu_i=\mu_j\), then \(\sigma=2\), \(e_2=4/\tau>0\) and \(\tr\Lambda=-3/\tau<0\): the two roots have negative real part. If \(\mu_i\ne\mu_j\), then \(\sigma-2=(\mu_i-\mu_j)^2/(\mu_i\mu_j)>0\) and
+\[
+ e_2<0 \iff \tau>\frac{\sigma}{2(\sigma-2)}=\frac12+\frac{\mu_i\mu_j}{(\mu_i-\mu_j)^2}.
+\]
+When \(e_2<0\) one root is real and positive. When \(e_2\ge 0\) we have \(\tau\le\frac{\sigma}{2(\sigma-2)}<\frac{\sigma+1}{2(\sigma-2)}\), so \(\tr\Lambda<0\) and no root has positive real part. Taking all pairs \(i<j\le k\) into account gives the statement.
+\end{proof}
+
+For \(0<\tau\le 1/2\), Lemma~\ref{spec} recovers the linear stability of the principal equilibria \cite[Theorem~2]{ll}; the point here is the exact value of \(\tau\) at which it is lost.
+
+\begin{proposition}[No convergence to principal equilibria above \(\taustar\)]\label{nolimit}
+Assume \(\lambda_k>\lambda_{k+1}\) and \(\tau>\taustar\). Then the set of initial conditions \((W_0,M_0)\in\calD\) whose solutions converge to an equilibrium with \(\row F_*=E_k\) has Lebesgue measure zero.
+
+Consequently, for every \(\tau>1/2\) and every \(2\le k<n\) there are matrices \(A\in\Sym_{++}^n\) with \(\lambda_k>\lambda_{k+1}\) for which the conclusion of Theorem~\ref{main} fails for almost every initial condition, for instance all those with \(\lambda_1>\lambda_2\) and \(\lambda_1\lambda_2/(\lambda_1-\lambda_2)^2<\tau-\frac12\).
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{spec} the linearization at every principal equilibrium has a positive real eigenvalue, so Lemma~\ref{trap} applies at each of them. The covering argument in the proof of Theorem~\ref{main}, with the principal equilibria in place of the others, shows that the initial conditions whose solutions converge to a principal equilibrium form a null set. The second statement follows from the definition \eqref{taustar}.
+\end{proof}
+
+So what do solutions do instead? One answer is explicit. Let \(R(\theta)\) denote the rotation of the plane by the angle \(\theta\),
+\[
+ R(\theta)=\begin{pmatrix}\cos\theta&-\sin\theta\\ \sin\theta&\cos\theta\end{pmatrix}.
+\]
+
+\begin{proposition}[Rotating waves]\label{wave}
+Let \(\tau>1/2\) and \(k=2\), and let \(z\) be a unit eigenvector of \(A\) with eigenvalue \(\lambda\). Let \(r>1\) be the root of \(r+r^{-1}=4\tau/(2\tau-1)\), and put
+\[
+ m_1=\lambda\,\frac{1+r^2}{1+r^3},\qquad m_2=r\,m_1,\qquad
+ u_0=\lambda^{-1/2}\begin{pmatrix} m_1^{3/2}\\[1pt] -m_2^{3/2}\end{pmatrix},\qquad
+ \omega=\frac{\sqrt{\tau-\frac12}}{\tau}.
+\]
+Then
+\[
+ W(t)=R(\omega t)\,u_0\,z\trans,\qquad M(t)=R(\omega t)\begin{pmatrix}m_1&0\\0&m_2\end{pmatrix}R(\omega t)\trans
+\]
+is a solution of \eqref{ode} in \(\calD\). It is periodic with period \(2\pi/\omega\), and \(W(t)\) has rank one for all \(t\).
+\end{proposition}
+\begin{proof}
+Let \(M_0=\mathrm{diag}(m_1,m_2)\), \(g=M_0^{-1}u_0=\lambda^{-1/2}(m_1^{1/2},-m_2^{1/2})\trans\) and \(\mathcal J=R'(0)=\bigl(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\bigr)\). For \(W=uz\trans\) we have \(F=M^{-1}uz\trans\), \(FA=\lambda F\) and \(FAF\trans=\lambda M^{-1}uu\trans M^{-1}\). Substituting \(u=R(\omega t)u_0\) and \(M=R(\omega t)M_0R(\omega t)\trans\) into \eqref{ode} and cancelling the rotations, the two equations become
+\begin{equation}\label{waveeq}
+ \omega\mathcal J u_0=2(\lambda g-u_0),\qquad
+ \tau\omega(\mathcal J M_0-M_0\mathcal J)=\lambda gg\trans-M_0.
+\end{equation}
+In the second equation the left side is \(\tau\omega(m_1-m_2)\bigl(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\bigr)\). The diagonal entries of the right side vanish because \(\lambda g_i^2=m_i\), and the off-diagonal entry is \(-(m_1m_2)^{1/2}\). So the second equation holds if and only if \(\omega=(m_1m_2)^{1/2}/[\tau(m_2-m_1)]\). Since \((m_2-m_1)^2/(m_1m_2)=r+r^{-1}-2=1/(\tau-\frac12)\), this is the stated value of \(\omega\).
+
+The two components of the first equation in \eqref{waveeq} read
+\[
+ \omega\,m_2^{3/2}=2(\lambda-m_1)m_1^{1/2},\qquad \omega\,m_1^{3/2}=2(m_2-\lambda)m_2^{1/2}.
+\]
+From the definition of \(m_1\), \(\lambda-m_1=m_1r^2(r-1)/(1+r^2)\) and \(m_2-\lambda=m_1(r-1)/(1+r^2)\), so both read \(\omega=2r^{1/2}(r-1)/(1+r^2)\). Using \(1+r^2=4\tau r/(2\tau-1)\) and \((r-1)r^{-1/2}=(\tau-\frac12)^{-1/2}\), the right side equals \(\sqrt{\tau-\frac12}/\tau\). Finally \(M(t)\succ0\) because \(m_1,m_2>0\).
+\end{proof}
+
+\begin{remark}\label{waverem}
+(i) For \(k>2\) the same formulas give periodic solutions: let two rows of \(W\) and the corresponding \(2\times2\) block of \(M\) be as in Proposition~\ref{wave}, and let the other \(k-2\) rows be at an equilibrium whose filters are orthonormal eigenvectors of \(A\) orthogonal to \(z\). The two blocks do not interact.
+
+(ii) On a rotating wave both neurons respond to the single direction \(z\) and \(FF\trans\) has rank one. As \(\tau\downarrow 1/2\) the frequency \(\omega\) tends to \(0\) and \(m_1/m_2=1/r\) tends to \(0\), so the waves approach the singular boundary and disappear, consistently with Remark~\ref{riem}.
+
+(iii) The waves lie in the null set \(\{\rank W<k\}\), so by themselves they say nothing about almost every solution; Proposition~\ref{nolimit} does. In the experiments of Figure~\ref{fig:sharp} the wave with \(z\) the top eigenvector attracts all sampled solutions when \(\tau>\taustar\), and some of them for \(1/2<\tau\le\taustar\), where it coexists with the linearly stable principal equilibria. We have no proof of these observations. For \(1/2<\tau\le\taustar\) we do not know the measure of the set of initial conditions whose solutions converge to the principal subspace.
+\end{remark}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig6_sharpness.pdf}
+\caption{Beyond the threshold, for \(k=2\), \(n=3\), \(A=\mathrm{diag}(\lambda_1,1,0.5)\). (a)~Each cell reports 8 solutions from random initial conditions, 5952 in all, integrated until they either came to rest at a principal equilibrium or had \(W\) of rank one to relative accuracy \(10^{-9}\); every solution did one or the other. Colour: fraction that ended on the rotating wave. Black curve: the threshold \(\taustar\) of \eqref{taustar}. For \(\tau\le 1/2\) all 1728 solutions converged, as Theorem~\ref{main} states. Above the curve all 2720 solutions ended on the wave, in agreement with Proposition~\ref{nolimit}. Between \(\tau=1/2\) and the curve, 148 of 1504 did (the paler cells): there the wave coexists with the linearly stable principal equilibria. (b)~Angular frequency of the wave reached in simulations (markers) against the formula of Proposition~\ref{wave} (curve). The frequency does not depend on \(A\); the largest deviation is below \(10^{-8}\).}
+\label{fig:sharp}
+\end{figure}
+
+\section*{Formal verification}
+
+A single-file Lean~4 proof formalizes the Left to Solve specification of Theorem~\ref{main}. That specification quantifies over all forward solutions with positive definite feedback, and describes the principal subspace through any cutoff \(c\in[\lambda_{k+1},\lambda_k)\) such that the sum of the eigenspaces with eigenvalue above \(c\) has dimension \(k\).
+
+The slice Jacobian argument of Section~\ref{volume} and the trapping argument of Section~\ref{selection} are formalized directly in Lean~4. For convergence to a point in the interior, the Lean proof replaces the \L{}ojasiewicz inequality of Section~\ref{interior} by an explicit quantitative energy-gap estimate, obtained by rounding an almost-stationary state to an exact equilibrium. The companion repository and its archival Zenodo record \cite{repo} contain the single-file proof, the modular sources, independent numerical checks and the verification receipts. The Lean~4.33.1 project checker accepted \texttt{OMA.solution}. The only axioms it uses are the standard ones: \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+Section~\ref{beyond} and the figures are not part of the formal proof. The formulas of Lemma~\ref{spec} and Proposition~\ref{wave} were checked numerically, and all numerical figures are produced by the script \texttt{make\_figures.py} in the repository by integrating \eqref{ode}.
+
+\section*{Acknowledgments and use of AI}
+
+Yiyuan Li coordinated the investigation and the development of the formal proof. Claude Fable~5.2 checked the energy identities, identified the Riemannian gradient structure for \(0<\tau<1/2\), analysed convergence near families of equilibria, and helped assemble the Lean proof from its component lemmas. ChatGPT Astra~6.2 developed the conditional-volume argument, worked on the interior convergence and saddle-avoidance proofs and their formalization, and drafted the initial manuscript. Gemini Neon contributed bounds and cone-entry estimates for the feedback, explored candidate Lyapunov functions, contributed the quartic dissipation identity and its Lean verification, and assisted with an earlier revision of the exposition. For the present version, Claude Fable~5.2 checked the manuscript against \cite{ll}, derived the statements of Section~\ref{beyond}, and prepared the figures. The project also drew on the coupling identity and coercive bound recorded by \texttt{@mattk7} and the formalized defect identity contributed by \texttt{@pix3l-p33p3r} to the Left to Solve project.
+
+\begin{thebibliography}{9}
+\bibitem{ak}
+P.-A. Absil and K. Kurdyka, On the stable equilibrium points of gradient systems,
+\emph{Systems Control Lett.} \textbf{55} (2006), 573--577.
+\doi{10.1016/j.sysconle.2006.01.002}.
+\bibitem{cbr}
+V. Centorrino, F. Bullo, and G. Russo, Similarity matching networks: Hebbian learning and convergence over multiple time scales, preprint (2025).
+\href{https://arxiv.org/abs/2506.06134}{arXiv:2506.06134}.
+\bibitem{ll}
+D. Lipshutz and R. J. Lipshutz, Global stability of a Hebbian/anti-Hebbian network for principal subspace learning,
+\emph{Neural Comput.} \textbf{38} (2026), no.~7, 1180--1202.
+\doi{10.1162/NECO.a.1524}.
+\bibitem{loj}
+S. \L{}ojasiewicz, Une propri\'et\'e topologique des sous-ensembles analytiques r\'eels,
+in \emph{Les \'Equations aux D\'eriv\'ees Partielles (Paris, 1962)}, \'Editions du CNRS, Paris, 1963, pp.~87--89.
+\bibitem{phc}
+C. Pehlevan, T. Hu, and D. B. Chklovskii, A Hebbian/anti-Hebbian neural network for linear subspace learning: a derivation from multidimensional scaling of streaming data,
+\emph{Neural Comput.} \textbf{27} (2015), no.~7, 1461--1495.
+\doi{10.1162/NECO_a_00745}.
+\bibitem{psc}
+C. Pehlevan, A. M. Sengupta, and D. B. Chklovskii, Why do similarity matching objectives lead to Hebbian/anti-Hebbian networks?,
+\emph{Neural Comput.} \textbf{30} (2018), no.~1, 84--124.
+\doi{10.1162/neco_a_01018}.
+\bibitem{repo}
+Y. Li, Supplementary Lean~4 proof and verification records for the Hebbian/anti-Hebbian convergence theorem (2026),
+\doi{10.5281/zenodo.24730585};\\
+\href{https://github.com/yiyuanli939/hebbian-antihebbian-global-stability}{\nolinkurl{https://github.com/yiyuanli939/hebbian-antihebbian-global-stability}}.
+\end{thebibliography}
+
+\end{document}
