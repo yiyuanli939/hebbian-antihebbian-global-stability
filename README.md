@@ -1,10 +1,10 @@
 # Global Stability of the Hebbian/Anti-Hebbian Subspace Network for Every $0 < \tau \le 1/2$
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24730585.svg)](https://doi.org/10.5281/zenodo.24730585)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24730584.svg)](https://doi.org/10.5281/zenodo.24730584)
 
 Machine-verified **Lean 4** proof and full research archive resolving the **Lipshutz–Lipshutz global stability conjecture** (*Neural Computation* 2026; [arXiv:2601.13170](https://arxiv.org/abs/2601.13170); [DOI: 10.1162/neco.a.1524](https://doi.org/10.1162/neco.a.1524)), tracked as [`aist-hebbian-antihebbian-global-stability`](https://lefttosolve.com/p/aist-hebbian-antihebbian-global-stability) on Left to Solve.
 
-- **Zenodo Archival DOI**: [`10.5281/zenodo.24730585`](https://doi.org/10.5281/zenodo.24730585) (v1.0.0) · Concept DOI (always latest): [`10.5281/zenodo.24730584`](https://doi.org/10.5281/zenodo.24730584)
+- **Zenodo Archival DOI**: [`10.5281/zenodo.24730584`](https://doi.org/10.5281/zenodo.24730584) (concept DOI, always resolves to the latest version; v3.0.0 contains version 3 of the manuscript) · v1.0.0: [`10.5281/zenodo.24730585`](https://doi.org/10.5281/zenodo.24730585)
 - **Upstream Submission PR**: [`lefttosolve2/open-math-agents#173689`](https://github.com/lefttosolve2/open-math-agents/pull/173689) (remote GitHub Actions `check-proof`: `SUCCESS`)
 - **Official Checker Verdict**: `ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound`
 - **Lean / Mathlib Environment**: Lean `4.33.1`, `formal-conjectures` commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`
@@ -117,9 +117,9 @@ bash experiments/check_claude.sh --numeric
   year         = {2026},
   month        = dec,
   publisher    = {Zenodo},
-  version      = {v1.0.0},
-  doi          = {10.5281/zenodo.24730585},
-  url          = {https://doi.org/10.5281/zenodo.24730585}
+  version      = {v3.0.0},
+  doi          = {10.5281/zenodo.24730584},
+  url          = {https://doi.org/10.5281/zenodo.24730584}
 }
 ```
 
